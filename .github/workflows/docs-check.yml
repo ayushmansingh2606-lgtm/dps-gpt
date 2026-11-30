@@ -1,0 +1,23 @@
+name: Documentation checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify essential docs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in README.md AGENTS.md docs/PROJECT_STATE.md docs/product/PRD.md docs/product/ROLE_MATRIX.md docs/product/DAILY_BRIEFING.md docs/security/SECURITY_PRIVACY.md docs/architecture/SYSTEM_DESIGN.md docs/operations/TEST_STRATEGY.md; do
+            test -s "$f" || { echo "Missing required documentation: $f"; exit 1; }
+          done
+          if grep -R -n -E '(sk-[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' --include='*.md' .; then
+            echo 'Potential secret pattern found in markdown'; exit 1
+          fi
+          echo "Documentation baseline present."
