@@ -16,3 +16,7 @@
 ## Reply coverage (2026-12-03)
 
 176 reply-coverage cases across all eight fictional personas passed, plus the prior 24 scope and tour checks. Vague inputs ask for detail, unsupported questions get an honest fallback, and context-appropriate follow-up buttons are derived only from each role's visible demo categories. This is tested coverage of the provided cases, not a claim that the demo knows every answer.
+
+## Public website mode (2026-12-03)
+
+Added six curated public website topics with direct links and a checked date. Public queries do not receive fictional records. Private details, live tracking and account requests are denied by this mode. The independent demo title and disclaimer remain; no official logo, site images, real student records or private data were copied. 13 new source, routing and privacy checks, plus existing tour and reply regressions, passed.
