@@ -20,3 +20,7 @@
 ## Public website mode (2026-12-03)
 
 Added six curated public website topics with direct links and a checked date. Public queries do not receive fictional records. Private details, live tracking and account requests are denied by this mode. The independent demo title and disclaimer remain; no official logo, site images, real student records or private data were copied. 13 new source, routing and privacy checks, plus existing tour and reply regressions, passed.
+
+## Automatic school-topic routing (2026-12-03)
+
+A screenshot exposed that “when new admission start” was incorrectly handled as a fictional student question. Public-topic routing now works without a mode switch, including that exact phrase, school hours, admissions enquiries, teacher meetings and holidays. Tests cover close variants, regular-hours/holiday questions, private application status, and retention of fictional homework/lab routing. No current official holiday calendar was verified; the UI directs people to the school office rather than guessing.
