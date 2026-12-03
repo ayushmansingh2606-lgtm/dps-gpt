@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Independent school assistant demo with fictional role scenarios and sourced public DPS Varanasi website information.">
+<title>DPS GPT for DPS Varanasi · Concept demo</title>
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202123;background:#fff}
+body{margin:0}
+button,input,select{font:inherit}
+button{color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #267758;outline-offset:3px}
+.layout{display:flex;height:100dvh;min-height:320px;overflow:hidden}
+.sidebar{width:252px;flex:none;background:#f8f8f8;border-right:1px solid #ededed;display:flex;flex-direction:column;padding:12px;gap:14px}
+.sidebar-top,.top-left,.profile{display:flex;align-items:center;gap:10px}
+.sidebar-top{justify-content:space-between;padding:2px 2px 0 8px}
+.mark,.profile-icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#252525;color:#fff;font-weight:700;font-size:.84rem;flex:none}
+.profile-icon{background:#e6f2eb;color:#255640;border-radius:50%;width:34px;height:34px}
+.icon,.new,.thread{background:transparent;border:0;border-radius:9px;text-align:left}
+.icon{min-width:42px;min-height:42px;text-align:center;font-size:1.15rem;color:#494949}
+.icon:hover,.new:hover,.thread:hover{background:#edeeee}
+.new,.thread{padding:9px 10px;min-height:42px;width:100%;font-size:.94rem}
+.new span{margin-right:7px;font-size:1.08rem}
+.history{flex:1;overflow:auto;min-height:0}
+.history h2{font-size:.79rem;margin:7px 10px;color:#4f4f4f}
+.thread{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread[aria-current="true"]{background:#eaeaea;font-weight:550}
+.profile{padding:9px 6px 2px;border-top:1px solid #e7e7e7;font-size:.84rem}
+.profile small{display:block;color:#555}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:63px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 25px}
+h1{font-size:1.18rem;margin:0;white-space:nowrap}
+.badge{font-size:.72rem;background:#f0f1f0;border:1px solid #e9e9e9;color:#4c4c4c;border-radius:20px;padding:2px 8px}
+.persona{display:flex;align-items:center;gap:8px;min-width:0}
+.persona label{font-size:.8rem;color:#525252;white-space:nowrap}
+select{border:1px solid #ddd;border-radius:10px;padding:5px 8px;min-height:42px;max-width:min(42vw,240px);background:#fff;color:inherit;font-size:.83rem}
+.scroll-area{flex:1;min-height:0;overflow:auto;padding:0 22px;scroll-behavior:smooth}
+.welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 0}
+.welcome h2{font-size:clamp(1.85rem,4vw,2.4rem);font-weight:650;letter-spacing:-.035em;line-height:1.15;margin:0 0 10px}
+.welcome p{margin:0;color:#555}
+.prompts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:24px}
+.prompts button{border:1px solid #ddd;background:#fff;border-radius:999px;min-height:44px;padding:8px 14px;font-size:.83rem;color:#353535}
+.prompts button:hover{background:#f5f5f5}
+.messages{width:min(100%,700px);margin:24px auto 16px}
+.turn{margin:0 0 26px;max-width:100%;overflow-wrap:anywhere}
+.user{background:#f2f2f2;border-radius:21px;padding:10px 16px;width:fit-content;max-width:83%;margin-left:auto;white-space:pre-wrap}
+.assistant h3{font-size:.94rem;margin:18px 0 4px}
+.assistant p{margin:0 0 7px}
+.assistant ul{padding-left:22px;margin:0}
+.assistant li{margin:0 0 8px}
+.assistant small,.meta{color:#545454;display:block;font-size:.83rem}
+.note{color:#555;font-size:.86rem;margin:12px 0!important}
+.footer{padding:10px 22px max(8px,env(safe-area-inset-bottom));background:#fff}
+#chat{width:min(100%,730px);margin:auto;display:flex;align-items:center;gap:8px;min-height:58px;border:1px solid #ddd;border-radius:29px;padding:6px 8px 6px 18px;box-shadow:0 2px 7px #0000000d}
+#question{flex:1;min-width:0;border:0;background:transparent;min-height:40px;padding:3px 0;color:inherit}
+#question:focus-visible{outline-offset:1px;border-radius:6px}
+.send{width:42px;height:42px;flex:none;border:0;background:#242424;color:white;border-radius:999px;font-size:1.35rem;line-height:1}
+.send:disabled{background:#eaeaea;color:#626262}
+.footer p{text-align:center;margin:7px 0 0;font-size:.72rem;color:#555}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#scrim{display:none}
+@media(min-width:761px){.sidebar:not([hidden])+.main #open-sidebar{display:none}}
+@media(max-width:760px){
+  .sidebar{position:fixed;z-index:3;height:100dvh;max-width:85vw;left:0;top:0}
+  #scrim:not([hidden]){display:block;position:fixed;z-index:2;inset:0;border:0;background:#0005}
+  .topbar{padding:0 12px;height:55px}.top-left{gap:6px}
+  .persona label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .scroll-area,.footer{padding-left:14px;padding-right:14px}
+}
+@media(prefers-reduced-motion:reduce){.scroll-area{scroll-behavior:auto}}
+
+/* DPS GPT visual system */
+:root{
+  --ink:#172339;--muted:#526177;--line:#dce4ee;--nav:#f3f6fa;
+  --primary:#154b75;--accent:#1a6985;--accent-light:#e7f2f8;--card:#fff;
+  color:var(--ink);background:#f9fbfd
+}
+.sidebar{width:250px;background:var(--nav);border-color:var(--line);padding:17px 14px;gap:18px}
+.sidebar-top{padding:0 0 4px}
+.brand{display:flex;gap:10px;align-items:center;line-height:1.22;min-width:0}
+.brand strong{font-size:1rem;letter-spacing:-.02em;display:block}
+.brand small{font-size:.76rem;color:var(--muted);white-space:nowrap}
+.mark,.welcome-mark{display:grid;place-items:center;background:#164e74;color:#fff;border-radius:13px}
+.mark{width:38px;height:38px}
+.mark svg,.welcome-mark svg,.prompt-icon svg,.select-wrap svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.new,.thread,.icon{border-radius:11px}
+.new{background:white;border:1px solid #d3deeb;box-shadow:0 1px 2px #12314d0a;color:var(--primary);font-weight:650;padding-left:13px}
+.thread{color:#34465b;padding-left:12px}
+.thread[aria-current=true]{background:#e1edf6;color:#143b5a}
+.icon:hover,.new:hover,.thread:hover{background:#e6edf6}
+.history h2,.profile small{color:var(--muted)}
+.profile{border-color:var(--line)}
+.profile-icon{background:var(--accent-light);color:var(--primary)}
+.topbar{height:67px;background:#fff;border-bottom:1px solid #e7edf5;padding-inline:26px}
+.top-left{min-width:0}
+h1{font-size:1.04rem;letter-spacing:-.01em}
+.badge{background:#eaf4f7;border-color:#dceef2;color:#205364;font-weight:650;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.badge span{width:6px;height:6px;border-radius:50%;background:#197d71}
+.persona label{color:var(--muted);font-size:.77rem;font-weight:650}
+.select-wrap{position:relative;min-width:0}
+.select-wrap svg{width:15px;height:15px;position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:#36516a}
+select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#26435c;background:#f9fbfe;font-weight:650}
+.scroll-area{background:radial-gradient(ellipse at 50% 0%,#edf5ff 0,transparent 57%),#f9fbfd}
+.welcome{padding-block:25px;align-items:stretch}
+.welcome-content{width:min(100%,715px);margin-inline:auto}
+.welcome-mark{width:56px;height:56px;margin:0 auto 17px;background:#174c74;box-shadow:0 8px 22px #1f547534}
+.welcome-mark svg{width:30px;height:30px}
+.welcome .eyebrow{font-size:.73rem;font-weight:750;letter-spacing:.16em;color:#326786;margin-bottom:8px}
+.welcome h2{font-size:clamp(1.9rem,4.7vw,3.1rem);letter-spacing:-.043em;font-weight:750}
+.welcome .welcome-copy{max-width:465px;margin:auto;color:var(--muted);line-height:1.6}
+.prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left;margin:25px auto 0;width:min(100%,590px)}
+.prompts button{border:1px solid var(--line);border-radius:14px;min-height:72px;padding:11px;display:flex;align-items:center;text-align:left;gap:10px;background:var(--card);box-shadow:0 2px 8px #1d365308;color:var(--ink)}
+.prompts button:hover{background:#f2f8ff;border-color:#9ebbd2}
+.prompts strong,.prompts small{display:block}
+.prompts strong{font-size:.88rem;line-height:1.22}
+.prompts small{margin-top:4px;font-size:.76rem;color:var(--muted);line-height:1.3}
+.prompt-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--accent-light);color:var(--accent)}
+.prompt-icon svg{width:21px;height:21px}
+.messages{width:min(100%,730px);margin-block:25px 18px}
+.user{background:#e2effa;color:#183b58}
+.assistant{background:#fff;border:1px solid var(--line);box-shadow:0 2px 9px #1d36530a;border-radius:17px;padding:17px 19px}
+.assistant .assistant-name{font-weight:750;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#286182}
+.assistant .assistant-lead{font-weight:650;font-size:1.08rem;margin-bottom:4px}
+.assistant .reply-time,.assistant .source-time{color:var(--muted);font-size:.77rem}
+.assistant h3{color:#365773;font-size:.78rem;letter-spacing:.055em;text-transform:uppercase;margin:14px 0 4px}
+.assistant .source-list{list-style:none;padding:0}
+.assistant .source-item{padding:8px 0;border-bottom:1px solid #edf1f7;margin:0}
+.assistant .source-heading,.source-meta{display:flex;align-items:baseline;gap:7px 10px;flex-wrap:wrap}
+.source-heading strong{font-size:.91rem}
+.item-time{color:#305678;font-size:.79rem;font-weight:700;font-variant-numeric:tabular-nums}
+.source-meta{margin-top:4px}
+.source-pill{font-size:.7rem;background:#eaf3fa;color:#225777;border-radius:6px;padding:2px 6px;font-weight:620}
+.assistant .note{margin-top:13px!important;padding:8px 10px;border-radius:8px;background:#fffbeb;color:#674e24;font-size:.8rem}
+.footer{background:#f9fbfd;padding-top:9px}
+#chat{border-color:#cfdce9;background:#fff;box-shadow:0 6px 23px #223f5e13}
+.send{background:var(--primary)}
+.send:disabled{background:#e8eff6;color:#385570}
+.footer p{color:var(--muted)}
+@media(max-width:760px){.topbar{height:57px;padding-inline:9px}.top-left{gap:4px}.sidebar{box-shadow:6px 0 35px #152a3d2c}}
+@media(max-width:480px){
+  .topbar h1{font-size:.91rem}.badge{display:none}
+  select{max-width:48vw}
+  .welcome-mark{width:48px;height:48px;margin-bottom:12px}
+  .welcome .welcome-copy{font-size:.9rem}
+  .prompts{gap:8px;margin-top:17px}
+  .prompts button{min-height:62px;padding:8px;gap:6px}
+  .prompt-icon{width:27px;height:27px}.prompt-icon svg{width:17px;height:17px}
+  .prompts small{font-size:.7rem}
+  .assistant{padding:12px}
+}
+@media(max-width:340px){.prompts{grid-template-columns:1fr}.prompts button{min-height:44px}.prompts small{display:none}}
+@media(max-width:340px){.topbar h1{font-size:.8rem}select{max-width:42vw}}
+.example{margin:13px auto 0!important;font-size:.82rem}.example button{min-height:42px;background:none;border:0;color:#154b75;font-weight:700;text-decoration:underline;text-underline-offset:.16em;padding:0 6px}.walkthrough{width:min(100%,590px);margin:7px auto 0;text-align:left;font-size:.85rem;color:#244761}.walkthrough summary{cursor:pointer;padding:10px 14px;min-height:44px;border:1px solid #d3e2ee;border-radius:12px;background:#edf5fb;font-weight:650}.walkthrough[open] summary{margin-bottom:8px}.walkthrough video{display:block;width:100%;border-radius:12px;background:#edf3f8}.walkthrough a{color:#154b75}.walkthrough p{font-size:.76rem;margin-top:7px}
+.tour-intro{width:min(100%,590px);margin:21px auto 0;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#eaf4ff;border:1px solid #cee3f4;border-radius:15px;padding:12px 14px}
+.tour-intro strong{font-size:.92rem}.tour-intro p{font-size:.77rem;color:#425a70;margin:3px 0 0}
+.tour-intro button,.tour-actions button{flex:none;min-height:44px;border:1px solid #154b75;border-radius:10px;padding:7px 11px;background:#154b75;color:#fff;font-size:.82rem;font-weight:700}
+.tour-intro button:disabled,.tour-actions button:disabled{opacity:.65;cursor:not-allowed}.tour-intro+.prompts{margin-top:13px}
+.tour-panel{width:min(100%,730px);margin:17px auto 0;background:#eaf4ff;border:1px solid #c9dfef;border-radius:15px;padding:12px 16px}
+.tour-bar,.tour-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tour-bar span{font-size:.72rem;color:#245372;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.tour-bar button{border:0;color:#244d69;background:transparent;min-height:44px;font-size:.8rem;text-decoration:underline}
+.tour-panel h2{margin:0;font-size:1.12rem;letter-spacing:-.02em}.tour-panel p{font-size:.85rem;margin:4px 0 10px;color:#344b60}
+#tour-prev{background:#fff;color:#154b75;border-color:#adccdf}
+@media(max-width:440px){.tour-intro{align-items:flex-start;flex-direction:column;gap:5px;margin-top:13px}.tour-intro button{padding-inline:12px}.tour-panel{padding:10px 12px}}
+.reply-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.reply-options button{border:1px solid #c8dcea;border-radius:99px;background:#edf5fb;color:#204c69;padding:7px 12px;min-height:44px;font-size:.81rem;font-weight:620}.reply-options button:hover{background:#dcecf8}.public-teaser{width:min(100%,590px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px auto 0;padding:10px 12px;background:#fff;border:1px solid #d1dfe9;border-radius:13px;text-align:left}.public-teaser strong,.public-teaser small{display:block}.public-teaser small{font-size:.74rem;color:#455b6d}.public-teaser button{min-height:44px;flex:none;background:#eaf4fb;color:#154b75;border:1px solid #c3d9e8;border-radius:10px;padding:7px 9px;font-size:.8rem;font-weight:700}.website-source{margin:12px 0 0;padding:10px 12px;border:1px solid #dce7ef;border-radius:12px}.website-source h3{margin:0 0 6px}.website-source a{color:#184d78;font-weight:650;font-size:.84rem}@media(max-width:440px){.public-teaser{align-items:flex-start;flex-direction:column}}
+:root{--ink:#1a2c24;--muted:#455d51;--nav:#f1f6f2;--line:#d7e5dc;--primary:#175c3a;--accent:#24634a;--accent-light:#e5f0e7}
+.school-logo{display:block;object-fit:contain;width:220px;height:auto;max-width:clamp(116px,34vw,220px);flex:0 1 auto}
+.topbar{border-color:#dce8df}.top-left{gap:8px}.sidebar{border-color:#dce8df}.mark,.welcome-mark{background:#175c3a}.welcome-mark{box-shadow:0 8px 22px #1b684530}.scroll-area{background:radial-gradient(ellipse at 50% 0%,#eaf4ec 0,transparent 58%),#f9fbfa}
+.welcome .eyebrow{color:#336b4a}.welcome h2{font-size:clamp(1.65rem,4.5vw,3rem);max-width:620px;margin-inline:auto}
+.badge{background:#edf6ed;border-color:#dceade;color:#25553b}.badge span{background:#27753e}.tour-intro,.tour-panel,.public-teaser{background:#eef7ef;border-color:#d1e2d6}.tour-intro button,.tour-actions button,.send{background:#175c3a;border-color:#175c3a}.public-teaser button{background:white;color:#175c3a;border-color:#a9c7b5}.tour-bar span{color:#2b5e42}.reply-options button{background:#eaf5ec;border-color:#cae0d0;color:#2a5b40}.source-pill,.user{background:#e9f3ec;color:#255d3f}
+.access-guide{width:min(100%,590px);margin:10px auto 0;text-align:left;border:1px solid #d7e5dc;border-radius:12px;background:#fff;font-size:.82rem;color:#2e4e3e}
+.access-guide summary{min-height:44px;padding:10px 12px;cursor:pointer;font-weight:650}.access-guide dl{padding:0 12px;margin:0}.access-guide dt{font-weight:700;margin-top:8px}.access-guide dd{margin:0;color:#40564a}.access-guide p{padding:10px 12px;font-size:.75rem}
+@media(max-width:520px){.top-left{gap:3px}.topbar{height:58px}.school-logo{max-width:38vw}.persona select{max-width:42vw}.topbar .badge{display:none}}
+@media(max-width:340px){.school-logo{max-width:33vw}.persona select{max-width:43vw}}
+
+/* Share the school palette across family chat and the separate staff simulation. */
+.welcome-content{width:min(100%,690px)}
+.quick-start{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,590px);margin:20px auto 0;text-align:left}
+.quick-start button{min-width:0;min-height:62px;border:1px solid #c4dbc9;border-radius:13px;background:#fff;color:#194c34;text-align:left;padding:10px 12px}
+.quick-start button:first-child{background:#175c3a;color:white;border-color:#175c3a}
+.quick-start strong,.quick-start small{display:block;overflow-wrap:anywhere}.quick-start small{font-size:.74rem;line-height:1.4;margin-top:3px}.quick-start button:disabled{opacity:.55}
+.tour-intro{margin-top:12px}.staff-nav small{display:inline-block;margin-inline-start:5px;color:#426552;font-size:.7rem}
+.staff-entry{width:min(100%,590px);margin:8px auto 0;text-align:left;border:1px solid #d7e5dc;background:white;border-radius:12px;color:#2a503d;padding:0 12px}
+.staff-entry summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:.84rem;font-weight:650}.staff-entry[open]{padding-bottom:12px}.staff-entry p{font-size:.79rem;margin:0 0 8px}
+.staff-entry button,.staff-workspace button,.feedback-control button{border:1px solid #b9d3c2;border-radius:9px;background:white;color:#23543c;min-height:44px;padding:7px 11px;font-size:.86rem;font-weight:650;cursor:pointer}
+.staff-workspace{width:min(100%,740px);margin:18px auto;padding:16px;background:white;border:1px solid #d7e5dc;border-radius:17px;overflow-wrap:anywhere}
+.staff-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.staff-header h2{margin:0;font-size:1.42rem}.staff-header .eyebrow{font-size:.74rem;color:#386149;font-weight:700;margin:0}
+.staff-explainer{font-size:.85rem;margin:9px 0 12px;padding:9px 11px;background:#edf5ee;color:#315341;border-radius:9px}.staff-tabs,.notice-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.staff-tabs button[aria-pressed=true],.staff-workspace button[type=submit]{background:#175c3a;color:white;border-color:#175c3a}
+.notice-form{display:grid;gap:7px}.staff-workspace :is(input,textarea,select){max-width:100%;min-width:0;width:100%;font-size:1rem;border:1px solid #b9d3c2;border-radius:8px;padding:9px;background:white;color:#183b2d}.staff-workspace textarea{min-height:88px;resize:vertical}.staff-workspace label{font-weight:650;display:block;margin-top:3px}
+.notice-card,.feedback-item{white-space:normal;border-top:1px solid #d7e5dc;margin-top:12px;padding-top:9px}.notice-state,.feedback-meta,.briefing-lens{font-size:.76rem;color:#3b5d4b}.notice-disclaimer,.feedback-notice,.notice-feedback,.feedback-empty{font-size:.83rem}
+.feedback-control{margin-top:10px}.feedback-form{margin-top:5px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.feedback-form select{max-width:100%}.feedback-control button{font-size:.76rem;min-height:44px}
+.notice-answer-body{font-size:.91rem;margin:5px 0!important}.footer{padding-bottom:max(8px,env(safe-area-inset-bottom));flex-shrink:0}
+@media(max-width:600px){
+ .scroll-area{overscroll-behavior-y:contain}.staff-workspace{margin:10px auto;padding:12px}.welcome{padding:14px 0 18px;justify-content:flex-start}.welcome-content{margin-top:0}.welcome-mark{display:none}
+ .welcome .eyebrow{font-size:.65rem;margin-bottom:4px}.welcome h2{font-size:clamp(1.55rem,7vw,2.1rem);margin-bottom:5px}.welcome .welcome-copy{font-size:.84rem;line-height:1.45}
+ .quick-start{margin-top:12px;gap:7px}.quick-start button{padding:8px;min-height:58px;font-size:.83rem}.quick-start small{font-size:.67rem}
+ .tour-intro{margin-top:9px;padding:8px 11px}.tour-intro button{min-height:44px}.topbar{padding-inline:7px;gap:4px}.school-logo{max-width:40vw}.persona select{max-width:42vw;font-size:.81rem}
+ #chat{padding-left:13px;min-height:54px}#question{font-size:16px}.footer p{font-size:.66rem;line-height:1.3}.reply-options button{min-height:44px}
+}
+@media(max-width:360px){.school-logo{max-width:36vw}.quick-start button{min-height:64px}.persona select{max-width:44vw}}
+.layout{height:var(--chat-viewport-height,100dvh)}.feedback-control summary{min-height:44px;width:fit-content;padding:9px 0;color:#285a43;cursor:pointer;font-size:.81rem;font-weight:650}.feedback-control p.feedback-meta{width:100%}.feedback-control select{font-size:1rem}</style>
+
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="Chat sidebar">
+    <div class="sidebar-top"><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 8 2.5v12L3 18zm18 0-8 2.5v12l8-2.5z"/><path d="M12 2v4M10 4h4"/></svg></span><span><strong>DPS GPT</strong><small>School workspace</small></span></div><button type="button" id="close-sidebar" class="icon" aria-label="Close sidebar" title="Close sidebar">⇤</button></div>
+    <button type="button" id="new-chat" class="new"><span aria-hidden="true">＋</span> New chat</button>
+    <button type="button" id="open-staff-nav" class="new staff-nav" disabled>Staff workspace <small>Demo</small></button>
+    <nav class="history" aria-label="Chat history">
+      <h2>Chats</h2><div id="chat-list"></div>
+    </nav>
+    <div class="profile"><span class="profile-icon" aria-hidden="true">D</span><div><strong>Demo workspace</strong><small>Fictional roles · Public sources</small></div></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left"><button type="button" id="open-sidebar" class="icon" aria-label="Open sidebar" aria-controls="sidebar" title="Open sidebar">☰</button><h1 class="sr-only">DPS GPT for DPS Varanasi</h1><img class="school-logo" src="https://dpsvaranasi.com/uploads/settings/DPS-Varanasi-LOGO-03_sc61717401753.png" alt="Delhi Public School Varanasi" width="1251" height="317"><span class="badge"><span aria-hidden="true"></span> Concept demo</span></div>
+      <div class="persona"><label for="persona">Demo mode</label><div class="select-wrap"><select id="persona" disabled></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></div></div>
+    </header>
+    <main id="scroll-area" class="scroll-area">
+      <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+        <div class="welcome-content">
+          <div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 8 2.5v12L3 18zm18 0-8 2.5v12l8-2.5z"/><path d="M12 2v4M10 4h4"/></svg></div>
+          <p class="eyebrow">DPS VARANASI SCHOOL ASSISTANT</p>
+          <h2 id="welcome-title">How can I help with your school day?</h2>
+          <p class="welcome-copy">Ask about admissions, timings, or other public information. Try a fictional role to see how access could change for students, guardians, teachers, and leadership.</p>
+          <section class="quick-start" aria-label="Start here">
+            <button id="open-public-info" type="button" disabled><strong>Ask about DPS Varanasi</strong><small>Admissions, timings and official sources</small></button>
+            <button id="open-role-briefing" type="button" disabled><strong>See a role briefing</strong><small id="briefing-role">Student A · fictional view</small></button>
+          </section>
+          <section class="tour-intro" aria-label="Guided tour">
+            <div><strong>Try four school scenarios</strong><p>See how the same question gets a different answer when access changes.</p></div>
+            <button id="start-tour" type="button" disabled>Start guided tour <span aria-hidden="true">→</span></button>
+          </section>
+          <div class="prompts" aria-label="Suggested prompts">
+            <button type="button" data-question="What’s new for me today?"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8m-8 4h8m-8 3h4"/></svg></span><span><strong>Daily briefing</strong><small>Get today’s key updates</small></span></button>
+            <button type="button" data-question="Show my schedule"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14v12H5zM8 5v4m8-4v4M5 11h14m-10 4h2"/></svg></span><span><strong>My schedule</strong><small>Check classes and events</small></span></button>
+            <button type="button" data-question="What’s due?"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 12l3 3 5-6"/></svg></span><span><strong>What’s due?</strong><small>Find upcoming deadlines</small></span></button>
+            <button type="button" data-question="Show my notices"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10h4l9-4v12l-9-4H5zM8 14l2 5m10-9v4"/></svg></span><span><strong>School notices</strong><small>Read announcements</small></span></button>
+          </div>
+          <details class="staff-entry"><summary>Explore staff tools</summary>
+            <p>Try the notice desk and answer feedback without connecting to school accounts.</p>
+            <button type="button" id="open-staff-welcome" disabled>Open staff workspace</button>
+          </details>
+          <details class="access-guide">
+            <summary>Who would see what?</summary>
+            <dl>
+              <dt>Everyone</dt><dd>Published information like admissions, office contacts, and regular school timings.</dd>
+              <dt>Student</dt><dd>Their own records and material for their class.</dd>
+              <dt>Guardian</dt><dd>Only records approved for the child they’re verified to represent.</dd>
+              <dt>Teacher and staff</dt><dd>Assigned classes or the information their job requires.</dd>
+              <dt>Principal</dt><dd>School-wide summaries by default. Individual cases require separate permission.</dd>
+            </dl>
+            <p>Proposed access rules. The demo uses fictional role data and does not sign people into school systems.</p>
+          </details>
+          <p class="example">New here? <button id="try-sample" type="button">Try a typed question</button></p>
+          <details class="walkthrough">
+            <summary>Watch the 27-second walkthrough</summary>
+            <video controls playsinline preload="none" aria-label="Illustrated DPS GPT walkthrough" src="https://dps-gpt-school-briefing-demo.silkyloon.chatgpt.site/walkthrough.mp4"></video>
+            <a href="https://dps-gpt-school-briefing-demo.silkyloon.chatgpt.site/walkthrough.mp4">Open walkthrough video</a>
+            <p>Illustrated and captioned. Covers a briefing, a typed question, role switching and an unanswered question.</p>
+          </details>
+        </div>
+      </section>
+      <section id="staff-workspace" class="staff-workspace" aria-labelledby="staff-title" hidden>
+        <div class="staff-header"><div><p class="eyebrow">FICTIONAL STAFF MODE</p><h2 id="staff-title" tabindex="-1">Staff workspace</h2></div><button id="return-to-chat" type="button">Back to chat</button></div>
+        <p class="staff-explainer">Notices and reports stay in this browser. They don’t go to the school or to other visitors. Please use fictional information only.</p>
+        <div class="staff-tabs" aria-label="Staff tools">
+          <button id="tab-notices" type="button" aria-pressed="true">Notice desk</button>
+          <button id="tab-feedback" type="button" aria-pressed="false">Answer review</button>
+        </div>
+        <div id="notice-mount"></div><div id="feedback-mount" hidden></div>
+      </section>
+      <section id="tour-panel" class="tour-panel" aria-labelledby="tour-title" hidden>
+        <div class="tour-bar"><span id="tour-progress" aria-live="polite"></span><button type="button" id="exit-tour">Exit tour</button></div>
+        <h2 id="tour-title" tabindex="-1"></h2>
+        <p id="tour-hint"></p>
+        <div class="tour-actions"><button id="tour-prev" type="button">Back</button><button id="tour-next" type="button">Next scenario</button></div>
+      </section>
+      <section id="messages" class="messages" role="log" aria-label="Conversation" aria-live="polite" hidden></section>
+    </main>
+    <footer id="chat-footer" class="footer">
+      <form id="chat">
+        <label class="sr-only" for="question">Message DPS GPT</label>
+        <input id="question" placeholder="Ask about admissions, school timings, or your demo day…" maxlength="300" autocomplete="off" required>
+        <button id="send" type="submit" class="send" aria-label="Send message" title="Send message" disabled><span aria-hidden="true">↑</span></button>
+      </form>
+      <p id="demo-note">DPS Varanasi concept demo · Public website information and fictional role scenarios. Not a live school service. Do not enter personal information.</p>
+    </footer>
+  </div>
+  <button type="button" id="scrim" aria-label="Close sidebar" tabindex="-1" hidden></button>
+</div>
+<script src="./search.js"></script><script src="./public-info.js"></script><script src="./notice-desk.js"></script><script src="./conversation.js"></script><script src="./feedback.js"></script><script type="application/json" id="offline-data">{"personas":[{"key":"visitor","label":"Visitor · Cedar"},{"key":"student-a","label":"Student A · Cedar"},{"key":"student-b","label":"Student B · Cedar"},{"key":"guardian-a","label":"Guardian · linked to A"},{"key":"guardian-unlinked","label":"Guardian · no active link"},{"key":"teacher-a","label":"Teacher · Class 7A"},{"key":"student-pine","label":"Student · Pine"},{"key":"principal-cedar","label":"Principal · Cedar"},{"key":"staff-office","label":"Staff · School office"}],"data":{"visitor":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Visitor · Cedar","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"student-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student A · Cedar","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-b":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student B · Cedar","items":[{"category":"Deadlines","title":"Student B geometry worksheet due","time":"14:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"guardian-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · linked to A","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"guardian-unlinked":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · no active link","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"teacher-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Teacher · Class 7A","items":[{"category":"Schedule","title":"Class 7A lab supervision","time":"10:30","source":"Cedar demo duty roster","updated":"2026-12-03T08:45:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-pine":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student · Pine","items":[{"category":"Schedule","title":"Pine Student A music practice","time":"13:00","source":"Pine demo timetable","updated":"2026-12-03T08:20:00+05:30"},{"category":"Notices","title":"Pine activity fair","time":"15:00","source":"Pine demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"principal-cedar":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Principal · Cedar","items":[{"category":"Schedule","title":"Campus operations huddle","time":"14:15","source":"Cedar demo leadership calendar","updated":"2026-12-03T09:00:00+05:30"},{"category":"Notices","title":"Campus attendance: 284 of 300 students present (95% rounded)","time":"09:30","source":"Cedar demo aggregate roll-up","updated":"2026-12-03T09:30:00+05:30"},{"category":"Notices","title":"Two timetable changes awaiting staff confirmation","time":"09:45","source":"Cedar demo operations register","updated":"2026-12-03T09:45:00+05:30"}],"warning":null}},"staff-office":{"briefing":{"persona":"Staff · School office","asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","items":[{"category":"Schedule","title":"Review tomorrow’s school notices","time":"10:45","source":"Cedar demo office schedule","updated":"2026-12-03T08:30:00+05:30"},{"category":"Deadlines","title":"Check the front-office FAQ draft","time":"14:00","source":"Cedar demo staff task list","updated":"2026-12-03T08:30:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}}}}</script><script>"use strict";
+const $ = (id) => document.getElementById(id);
+const persona = $("persona"), question = $("question"), list = $("chat-list");
+const welcome = $("welcome"), messages = $("messages"), send = $("send");
+const sidebar = $("sidebar"), scrim = $("scrim"), viewport = matchMedia("(max-width: 760px)");
+const threads = [];
+let active = null;
+let workspaceOpen = false, beforeWorkspace = null, noticeUI = null, feedbackUI = null;
+const staffRoles = new Set(["staff-office","principal-cedar"]);
+function add(parent, tag, value, cls) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+const offline = JSON.parse(document.querySelector("#offline-data").textContent);
+const visibleModes = [{key:"website-public",label:"DPS Varanasi website (public)"},...offline.personas];
+async function request(path, data) {
+  if (path === "/api/personas") return visibleModes;
+  if (path === "/api/follow-up" && data.thread) {
+    const contextual = globalThis.dpsConversation?.resolve(data.question, data.thread.context ?? null, data.persona);
+    if (contextual) {
+      if ("context" in contextual) data.thread.context = contextual.context;
+      if (contextual.answer) return contextual.answer;
+    }
+  }
+  if (data.persona === "website-public" || (path === "/api/follow-up" && globalThis.publicSchoolInfo.requestsWebsite(data.question))) {
+    return globalThis.publicSchoolInfo.websiteAnswer(data.question || "public school information");
+  }
+  const demo = offline.data[data.persona];
+  if (!demo) throw Error("Unknown demo persona.");
+  const notices = globalThis.dpsNoticeDesk?.noticesFor(data.persona) || [];
+  const digest = {...demo.briefing, items:[...demo.briefing.items,...notices]};
+  if (path === "/api/briefing") return digest;
+  return globalThis.demoAnswer(data.question, digest);
+}
+const stamp = new Intl.DateTimeFormat("en-IN", {dateStyle:"medium", timeStyle:"short", timeZone:"Asia/Kolkata"});
+function toggleSidebar(open, focus = false) {
+  sidebar.hidden = !open;
+  scrim.hidden = !open || !viewport.matches;
+  $("open-sidebar").setAttribute("aria-expanded", String(open));
+  if (focus) $(open ? "new-chat" : "open-sidebar").focus();
+}
+function syncSend() {
+  send.disabled = workspaceOpen || persona.disabled || !active || active.pending || !question.value.trim();
+}
+function focusComposer() {
+  if (!viewport.matches) question.focus();
+}
+function history() {
+  list.replaceChildren();
+  for (const thread of threads.filter(t => t.persona === persona.value)) {
+    const button = add(list,"button",thread.title || "New chat","thread");
+    button.type = "button";
+    if (thread === active) button.setAttribute("aria-current","true");
+    button.addEventListener("click", () => {
+      endTour(false);
+      if (workspaceOpen) closeWorkspace(false);
+      active = thread;
+      question.value = "";
+      draw();
+      if (viewport.matches) toggleSidebar(false, true);
+    });
+  }
+}
+function draw() {
+  history();
+  const turns = active?.turns || [];
+  const label = persona.options?.[persona.selectedIndex]?.text || "Fictional view";
+  $("briefing-role").textContent = persona.value === "website-public" ? "Choose a fictional role first" : label + " · fictional view";
+  $("open-role-briefing").disabled = persona.disabled || persona.value === "website-public";
+  welcome.hidden = workspaceOpen || turns.length > 0;
+  messages.hidden = workspaceOpen || turns.length === 0;
+  $("staff-workspace").hidden = !workspaceOpen;
+  $("chat-footer").hidden = workspaceOpen;
+  messages.replaceChildren();
+  for (const turn of turns) {
+    const row = add(messages,"article","", "turn " + turn.type);
+    row.setAttribute("aria-label", turn.type === "user" ? "You" : "DPS GPT");
+    if (!turn.data) {
+      row.textContent = turn.text;
+      continue;
+    }
+    const {data} = turn;
+    add(row,"p","DPS GPT","assistant-name");
+    add(row,"p",data.reply || "Here’s your school briefing.","assistant-lead");
+    if (data.publicWebsite) {
+      add(row,"small","Public website · Sources checked " + data.checked,"reply-time");
+      for (const record of data.pages) {
+        const card = add(row,"div","","website-source");
+        add(card,"h3",record.title);
+        add(card,"p",record.summary);
+        const link = add(card,"a","Open official " + record.title.toLowerCase() + " page");
+        link.href = record.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+    } else {
+      add(row,"small","Fictional view • " + (data.persona || persona.value),"briefing-lens");
+      add(row,"small","Demo day: " + stamp.format(new Date(data.asOf)) + " IST","reply-time");
+    }
+    for (const category of ["Schedule","Deadlines","Notices"]) {
+      const items = data.items.filter(x => x.category === category);
+      if (!items.length) continue;
+      add(row,"h3",category);
+      const ul = add(row,"ul","","source-list");
+      for (const item of items) {
+        const li = add(ul,"li","","source-item");
+        const heading = add(li,"div","","source-heading");
+        add(heading,"time",item.time,"item-time");
+        add(heading,"strong",item.title);
+        if (item.body) add(li,"p",item.body,"notice-answer-body");
+        const sourceLine = add(li,"div","","source-meta");
+        add(sourceLine,"span",item.source,"source-pill");
+        add(sourceLine,"small","Updated " + stamp.format(new Date(item.updated)) + " IST","source-time");
+      }
+    }
+    if (!data.items.length && !data.reply) add(row,"p","No verified updates for this demo persona.");
+    if (data.warning) add(row,"p",data.warning,"note");
+    if (turn.reported) add(row,"small","Reported in this browser.","feedback-meta");
+    else globalThis.dpsFeedback?.buttonFor(row,{
+      kind:data.publicWebsite ? "public" : "fictional",
+      sources:data.publicWebsite ? (data.pages || []).map(p=>p.title) : (data.items?.length ? ["demo data"] : []),
+      onReport:() => { turn.reported = true; }
+    });
+    if (turn === turns[turns.length - 1] && Array.isArray(data.suggestions) && data.suggestions.length) {
+      const options = add(row,"div","","reply-options");
+      options.setAttribute("aria-label","Suggested follow-up questions");
+      for (const prompt of data.suggestions) {
+        const button = add(options,"button",prompt);
+        button.type = "button";
+        button.addEventListener("click", () => {
+          if (data.publicWebsite && active?.persona !== "website-public") {
+            endTour(false);
+            persona.value = "website-public";
+            newChat();
+          }
+          ask(prompt);
+          question.focus();
+        });
+      }
+    }
+  }
+  if (active?.pending) add(messages,"p","Checking demo sources…","meta");
+  const area = $("scroll-area");
+  if (!workspaceOpen) area.scrollTop = turns.length ? area.scrollHeight : 0;
+  syncSend();
+}
+function newChat() {
+  if (persona.disabled) return;
+  const existing = threads.find(t => t.persona === persona.value && !t.turns.length);
+  if (existing) active = existing;
+  else {
+    active = {persona:persona.value, title:"", turns:[], pending:false};
+    threads.unshift(active);
+  }
+  question.value = "";
+  draw();
+}
+async function ask(value) {
+  const text = value.trim();
+  const thread = active;
+  if (!text || text.length > 300 || !thread || thread.pending || persona.disabled) return;
+  if (!thread.title) thread.title = text;
+  thread.turns.push({type:"user",text});
+  thread.pending = true;
+  question.value = "";
+  draw();
+  try {
+    const isBriefing = /^what[’']s new for me today\??$/i.test(text) || /^daily briefing$/i.test(text);
+    if (isBriefing) thread.context = null;
+    const data = isBriefing ? await request("/api/briefing",{persona:thread.persona}) :
+      await request("/api/follow-up",{persona:thread.persona,question:text,thread});
+    thread.turns.push({type:"assistant",data});
+  } catch (error) {
+    thread.turns.push({type:"assistant",text:"I couldn’t load the demo records for that question. Please refresh the page and try again."});
+  } finally {
+    thread.pending = false;
+    if (active === thread && !workspaceOpen) draw();
+  }
+}
+$("open-sidebar").addEventListener("click", () => toggleSidebar(true,true));
+$("close-sidebar").addEventListener("click", () => toggleSidebar(false,true));
+scrim.addEventListener("click", () => toggleSidebar(false,true));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && viewport.matches && !sidebar.hidden) toggleSidebar(false,true);
+});
+function syncPhoneHeight() {
+  const v = window.visualViewport;
+  const height = viewport.matches && v && v.scale === 1 ? Math.round(v.height) + "px" : "";
+  if (height) document.documentElement.style.setProperty("--chat-viewport-height",height);
+  else document.documentElement.style.removeProperty("--chat-viewport-height");
+}
+viewport.addEventListener("change", () => { toggleSidebar(!viewport.matches); syncPhoneHeight(); });
+window.visualViewport?.addEventListener("resize",syncPhoneHeight);
+toggleSidebar(!viewport.matches);
+syncPhoneHeight();
+$("new-chat").addEventListener("click", () => {
+  endTour(false);
+  if (workspaceOpen) closeWorkspace(false);
+  newChat();
+  if (viewport.matches) toggleSidebar(false,true);
+  focusComposer();
+});
+let tourStep = -1;
+let tourRun = 0;
+const tour = [
+  {persona:"student-a", title:"A student’s day", hint:"Look for the 11:00 science lab and its timetable source.", question:"What’s new for me today?"},
+  {persona:"guardian-a", title:"A linked guardian", hint:"This fictional guardian can see Student A’s reading-log deadline.", question:"When is the reading log due?"},
+  {persona:"guardian-unlinked", title:"The same question, without access", hint:"This fictional guardian is not linked to Student A. The same question should not reveal the assignment.", question:"When is the reading log due?"},
+  {persona:"principal-cedar", title:"A principal’s overview", hint:"Look for school-wide attendance and operational updates, not individual student records.", question:"Show my notices"}
+];
+function endTour(focus = true) {
+  tourStep = -1;
+  tourRun++;
+  $("tour-panel").hidden = true;
+  if (focus) question.focus();
+}
+async function goTour(index) {
+  if (persona.disabled || !tour[index]) return;
+  const step = tour[index], run = ++tourRun;
+  tourStep = index;
+  persona.value = step.persona;
+  active = {persona:step.persona, title:"", turns:[], pending:false};
+  threads.unshift(active);
+  question.value = "";
+  $("tour-panel").hidden = false;
+  $("tour-progress").textContent = "Guided tour · " + (index + 1) + " of " + tour.length;
+  $("tour-title").textContent = step.title;
+  $("tour-hint").textContent = step.hint;
+  $("tour-prev").disabled = true;
+  $("tour-next").disabled = true;
+  $("tour-next").textContent = index === tour.length - 1 ? "Finish tour" : "Next scenario";
+  await ask(step.question);
+  if (run !== tourRun) return;
+  $("tour-prev").disabled = index === 0;
+  $("tour-next").disabled = false;
+  $("tour-title").focus();
+  $("scroll-area").scrollTop = 0;
+}
+$("start-tour").addEventListener("click", () => goTour(0));
+$("open-public-info").addEventListener("click", () => {
+  endTour(false);
+  persona.value = "website-public";
+  newChat();
+  ask("Public school information");
+  question.focus();
+});
+$("exit-tour").addEventListener("click", () => endTour());
+$("tour-prev").addEventListener("click", () => goTour(tourStep - 1));
+$("tour-next").addEventListener("click", () => {
+  if (tourStep === tour.length - 1) endTour();
+  else goTour(tourStep + 1);
+});
+persona.addEventListener("change", () => {
+  endTour(false);
+  if (workspaceOpen) closeWorkspace(false, false);
+  newChat();
+});
+question.addEventListener("input",syncSend);
+$("try-sample").addEventListener("click", () => {
+  const examples = {
+    "visitor":"When is the open house?",
+    "student-a":"When is my science lab?",
+    "student-b":"What’s my homework?",
+    "guardian-a":"What’s due today?",
+    "guardian-unlinked":"Show my notices",
+    "teacher-a":"When is lab supervision?",
+    "student-pine":"When is the activity fair?",
+    "principal-cedar":"Do we have an attendance update?"
+  };
+  question.value = examples[persona.value] || "What’s new for me today?";
+  syncSend();
+  question.focus();
+});
+$("chat").addEventListener("submit", event => {
+  event.preventDefault();
+  ask(question.value);
+});
+function showWorkspaceTab(tab) {
+  if (!workspaceOpen || !staffRoles.has(persona.value)) return;
+  const notice = tab !== "feedback";
+  $("notice-mount").hidden = !notice;
+  $("feedback-mount").hidden = notice;
+  $("tab-notices").setAttribute("aria-pressed",String(notice));
+  $("tab-feedback").setAttribute("aria-pressed",String(!notice));
+  if (notice) noticeUI?.refresh?.();
+}
+function openWorkspace() {
+  if (persona.disabled || workspaceOpen) return;
+  endTour(false);
+  beforeWorkspace = {thread:active,persona:persona.value};
+  if (!staffRoles.has(persona.value)) { persona.value = "staff-office"; newChat(); }
+  workspaceOpen = true;
+  if (viewport.matches) toggleSidebar(false);
+  if (globalThis.dpsNoticeDesk) {
+    noticeUI = globalThis.dpsNoticeDesk.mount($("notice-mount"),{
+      getPersona:() => workspaceOpen ? persona.value : "",
+      onChange:() => { if (active) active.context = null; }
+    });
+  } else $("notice-mount").textContent = "The notice desk could not load. Refresh to try again.";
+  if (globalThis.dpsFeedback) feedbackUI = globalThis.dpsFeedback.mount($("feedback-mount"));
+  else $("feedback-mount").textContent = "Answer review could not load. Refresh to try again.";
+  draw();
+  showWorkspaceTab("notices");
+  $("scroll-area").scrollTop = 0;
+  $("staff-title").focus();
+}
+function closeWorkspace(focus = true, restore = true) {
+  if (!workspaceOpen) return;
+  workspaceOpen = false;
+  noticeUI?.unmount?.();
+  if (typeof feedbackUI === "function") feedbackUI();
+  $("notice-mount").replaceChildren();
+  $("feedback-mount").replaceChildren();
+  if (restore && beforeWorkspace) {
+    persona.value = beforeWorkspace.persona;
+    active = beforeWorkspace.thread;
+  }
+  beforeWorkspace = null;
+  draw();
+  if (focus) question.focus();
+}
+$("open-staff-nav").addEventListener("click",openWorkspace);
+$("open-staff-welcome").addEventListener("click",openWorkspace);
+$("return-to-chat").addEventListener("click",() => closeWorkspace());
+$("tab-notices").addEventListener("click",() => showWorkspaceTab("notices"));
+$("tab-feedback").addEventListener("click",() => showWorkspaceTab("feedback"));
+$("open-role-briefing").addEventListener("click",() => ask("What’s new for me today?"));
+document.querySelectorAll("[data-question]").forEach(button => {
+  button.addEventListener("click", () => ask(button.dataset.question));
+});
+request("/api/personas").then(items => {
+  for (const item of items) add(persona,"option",item.label).value = item.key;
+  persona.value = "student-a";
+  persona.disabled = false;
+  $("start-tour").disabled = false;
+  $("open-public-info").disabled = false;
+  $("open-staff-nav").disabled = false;
+  $("open-staff-welcome").disabled = false;
+  newChat();
+}).catch(error => {
+  $("demo-note").textContent = error.message;
+});
+</script></body>
+</html>
