@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Independent fictional school briefing demo. No official affiliation or real student records.">
+<title>DPS GPT · Independent school briefing demo</title>
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202123;background:#fff}
+body{margin:0}
+button,input,select{font:inherit}
+button{color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #267758;outline-offset:3px}
+.layout{display:flex;height:100dvh;min-height:320px;overflow:hidden}
+.sidebar{width:252px;flex:none;background:#f8f8f8;border-right:1px solid #ededed;display:flex;flex-direction:column;padding:12px;gap:14px}
+.sidebar-top,.top-left,.profile{display:flex;align-items:center;gap:10px}
+.sidebar-top{justify-content:space-between;padding:2px 2px 0 8px}
+.mark,.profile-icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#252525;color:#fff;font-weight:700;font-size:.84rem;flex:none}
+.profile-icon{background:#e6f2eb;color:#255640;border-radius:50%;width:34px;height:34px}
+.icon,.new,.thread{background:transparent;border:0;border-radius:9px;text-align:left}
+.icon{min-width:42px;min-height:42px;text-align:center;font-size:1.15rem;color:#494949}
+.icon:hover,.new:hover,.thread:hover{background:#edeeee}
+.new,.thread{padding:9px 10px;min-height:42px;width:100%;font-size:.94rem}
+.new span{margin-right:7px;font-size:1.08rem}
+.history{flex:1;overflow:auto;min-height:0}
+.history h2{font-size:.79rem;margin:7px 10px;color:#4f4f4f}
+.thread{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread[aria-current="true"]{background:#eaeaea;font-weight:550}
+.profile{padding:9px 6px 2px;border-top:1px solid #e7e7e7;font-size:.84rem}
+.profile small{display:block;color:#555}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:63px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 25px}
+h1{font-size:1.18rem;margin:0;white-space:nowrap}
+.badge{font-size:.72rem;background:#f0f1f0;border:1px solid #e9e9e9;color:#4c4c4c;border-radius:20px;padding:2px 8px}
+.persona{display:flex;align-items:center;gap:8px;min-width:0}
+.persona label{font-size:.8rem;color:#525252;white-space:nowrap}
+select{border:1px solid #ddd;border-radius:10px;padding:5px 8px;min-height:42px;max-width:min(42vw,240px);background:#fff;color:inherit;font-size:.83rem}
+.scroll-area{flex:1;min-height:0;overflow:auto;padding:0 22px;scroll-behavior:smooth}
+.welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 0}
+.welcome h2{font-size:clamp(1.85rem,4vw,2.4rem);font-weight:650;letter-spacing:-.035em;line-height:1.15;margin:0 0 10px}
+.welcome p{margin:0;color:#555}
+.prompts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:24px}
+.prompts button{border:1px solid #ddd;background:#fff;border-radius:999px;min-height:44px;padding:8px 14px;font-size:.83rem;color:#353535}
+.prompts button:hover{background:#f5f5f5}
+.messages{width:min(100%,700px);margin:24px auto 16px}
+.turn{margin:0 0 26px;max-width:100%;overflow-wrap:anywhere}
+.user{background:#f2f2f2;border-radius:21px;padding:10px 16px;width:fit-content;max-width:83%;margin-left:auto;white-space:pre-wrap}
+.assistant h3{font-size:.94rem;margin:18px 0 4px}
+.assistant p{margin:0 0 7px}
+.assistant ul{padding-left:22px;margin:0}
+.assistant li{margin:0 0 8px}
+.assistant small,.meta{color:#545454;display:block;font-size:.83rem}
+.note{color:#555;font-size:.86rem;margin:12px 0!important}
+.footer{padding:10px 22px max(8px,env(safe-area-inset-bottom));background:#fff}
+#chat{width:min(100%,730px);margin:auto;display:flex;align-items:center;gap:8px;min-height:58px;border:1px solid #ddd;border-radius:29px;padding:6px 8px 6px 18px;box-shadow:0 2px 7px #0000000d}
+#question{flex:1;min-width:0;border:0;background:transparent;min-height:40px;padding:3px 0;color:inherit}
+#question:focus-visible{outline-offset:1px;border-radius:6px}
+.send{width:42px;height:42px;flex:none;border:0;background:#242424;color:white;border-radius:999px;font-size:1.35rem;line-height:1}
+.send:disabled{background:#eaeaea;color:#626262}
+.footer p{text-align:center;margin:7px 0 0;font-size:.72rem;color:#555}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#scrim{display:none}
+@media(min-width:761px){.sidebar:not([hidden])+.main #open-sidebar{display:none}}
+@media(max-width:760px){
+  .sidebar{position:fixed;z-index:3;height:100dvh;max-width:85vw;left:0;top:0}
+  #scrim:not([hidden]){display:block;position:fixed;z-index:2;inset:0;border:0;background:#0005}
+  .topbar{padding:0 12px;height:55px}.top-left{gap:6px}
+  .persona label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .scroll-area,.footer{padding-left:14px;padding-right:14px}
+}
+@media(prefers-reduced-motion:reduce){.scroll-area{scroll-behavior:auto}}
+
+/* DPS GPT visual system */
+:root{
+  --ink:#172339;--muted:#526177;--line:#dce4ee;--nav:#f3f6fa;
+  --primary:#154b75;--accent:#1a6985;--accent-light:#e7f2f8;--card:#fff;
+  color:var(--ink);background:#f9fbfd
+}
+.sidebar{width:250px;background:var(--nav);border-color:var(--line);padding:17px 14px;gap:18px}
+.sidebar-top{padding:0 0 4px}
+.brand{display:flex;gap:10px;align-items:center;line-height:1.22;min-width:0}
+.brand strong{font-size:1rem;letter-spacing:-.02em;display:block}
+.brand small{font-size:.76rem;color:var(--muted);white-space:nowrap}
+.mark,.welcome-mark{display:grid;place-items:center;background:#164e74;color:#fff;border-radius:13px}
+.mark{width:38px;height:38px}
+.mark svg,.welcome-mark svg,.prompt-icon svg,.select-wrap svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.new,.thread,.icon{border-radius:11px}
+.new{background:white;border:1px solid #d3deeb;box-shadow:0 1px 2px #12314d0a;color:var(--primary);font-weight:650;padding-left:13px}
+.thread{color:#34465b;padding-left:12px}
+.thread[aria-current=true]{background:#e1edf6;color:#143b5a}
+.icon:hover,.new:hover,.thread:hover{background:#e6edf6}
+.history h2,.profile small{color:var(--muted)}
+.profile{border-color:var(--line)}
+.profile-icon{background:var(--accent-light);color:var(--primary)}
+.topbar{height:67px;background:#fff;border-bottom:1px solid #e7edf5;padding-inline:26px}
+.top-left{min-width:0}
+h1{font-size:1.04rem;letter-spacing:-.01em}
+.badge{background:#eaf4f7;border-color:#dceef2;color:#205364;font-weight:650;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.badge span{width:6px;height:6px;border-radius:50%;background:#197d71}
+.persona label{color:var(--muted);font-size:.77rem;font-weight:650}
+.select-wrap{position:relative;min-width:0}
+.select-wrap svg{width:15px;height:15px;position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:#36516a}
+select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#26435c;background:#f9fbfe;font-weight:650}
+.scroll-area{background:radial-gradient(ellipse at 50% 0%,#edf5ff 0,transparent 57%),#f9fbfd}
+.welcome{padding-block:25px;align-items:stretch}
+.welcome-content{width:min(100%,715px);margin-inline:auto}
+.welcome-mark{width:56px;height:56px;margin:0 auto 17px;background:#174c74;box-shadow:0 8px 22px #1f547534}
+.welcome-mark svg{width:30px;height:30px}
+.welcome .eyebrow{font-size:.73rem;font-weight:750;letter-spacing:.16em;color:#326786;margin-bottom:8px}
+.welcome h2{font-size:clamp(1.9rem,4.7vw,3.1rem);letter-spacing:-.043em;font-weight:750}
+.welcome .welcome-copy{max-width:465px;margin:auto;color:var(--muted);line-height:1.6}
+.prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left;margin:25px auto 0;width:min(100%,590px)}
+.prompts button{border:1px solid var(--line);border-radius:14px;min-height:72px;padding:11px;display:flex;align-items:center;text-align:left;gap:10px;background:var(--card);box-shadow:0 2px 8px #1d365308;color:var(--ink)}
+.prompts button:hover{background:#f2f8ff;border-color:#9ebbd2}
+.prompts strong,.prompts small{display:block}
+.prompts strong{font-size:.88rem;line-height:1.22}
+.prompts small{margin-top:4px;font-size:.76rem;color:var(--muted);line-height:1.3}
+.prompt-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--accent-light);color:var(--accent)}
+.prompt-icon svg{width:21px;height:21px}
+.messages{width:min(100%,730px);margin-block:25px 18px}
+.user{background:#e2effa;color:#183b58}
+.assistant{background:#fff;border:1px solid var(--line);box-shadow:0 2px 9px #1d36530a;border-radius:17px;padding:17px 19px}
+.assistant .assistant-name{font-weight:750;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#286182}
+.assistant .assistant-lead{font-weight:650;font-size:1.08rem;margin-bottom:4px}
+.assistant .reply-time,.assistant .source-time{color:var(--muted);font-size:.77rem}
+.assistant h3{color:#365773;font-size:.78rem;letter-spacing:.055em;text-transform:uppercase;margin:14px 0 4px}
+.assistant .source-list{list-style:none;padding:0}
+.assistant .source-item{padding:8px 0;border-bottom:1px solid #edf1f7;margin:0}
+.assistant .source-heading,.source-meta{display:flex;align-items:baseline;gap:7px 10px;flex-wrap:wrap}
+.source-heading strong{font-size:.91rem}
+.item-time{color:#305678;font-size:.79rem;font-weight:700;font-variant-numeric:tabular-nums}
+.source-meta{margin-top:4px}
+.source-pill{font-size:.7rem;background:#eaf3fa;color:#225777;border-radius:6px;padding:2px 6px;font-weight:620}
+.assistant .note{margin-top:13px!important;padding:8px 10px;border-radius:8px;background:#fffbeb;color:#674e24;font-size:.8rem}
+.footer{background:#f9fbfd;padding-top:9px}
+#chat{border-color:#cfdce9;background:#fff;box-shadow:0 6px 23px #223f5e13}
+.send{background:var(--primary)}
+.send:disabled{background:#e8eff6;color:#385570}
+.footer p{color:var(--muted)}
+@media(max-width:760px){.topbar{height:57px;padding-inline:9px}.top-left{gap:4px}.sidebar{box-shadow:6px 0 35px #152a3d2c}}
+@media(max-width:480px){
+  .topbar h1{font-size:.91rem}.badge{display:none}
+  select{max-width:48vw}
+  .welcome-mark{width:48px;height:48px;margin-bottom:12px}
+  .welcome .welcome-copy{font-size:.9rem}
+  .prompts{gap:8px;margin-top:17px}
+  .prompts button{min-height:62px;padding:8px;gap:6px}
+  .prompt-icon{width:27px;height:27px}.prompt-icon svg{width:17px;height:17px}
+  .prompts small{font-size:.7rem}
+  .assistant{padding:12px}
+}
+@media(max-width:340px){.prompts{grid-template-columns:1fr}.prompts button{min-height:44px}.prompts small{display:none}}
+@media(max-width:340px){.topbar h1{font-size:.8rem}select{max-width:42vw}}
+.example{margin:13px auto 0!important;font-size:.82rem}.example button{min-height:42px;background:none;border:0;color:#154b75;font-weight:700;text-decoration:underline;text-underline-offset:.16em;padding:0 6px}.walkthrough{width:min(100%,590px);margin:7px auto 0;text-align:left;font-size:.85rem;color:#244761}.walkthrough summary{cursor:pointer;padding:10px 14px;min-height:44px;border:1px solid #d3e2ee;border-radius:12px;background:#edf5fb;font-weight:650}.walkthrough[open] summary{margin-bottom:8px}.walkthrough video{display:block;width:100%;border-radius:12px;background:#edf3f8}.walkthrough a{color:#154b75}.walkthrough p{font-size:.76rem;margin-top:7px}</style>
+
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="Chat sidebar">
+    <div class="sidebar-top"><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 8 2.5v12L3 18zm18 0-8 2.5v12l8-2.5z"/><path d="M12 2v4M10 4h4"/></svg></span><span><strong>DPS GPT</strong><small>School workspace</small></span></div><button type="button" id="close-sidebar" class="icon" aria-label="Close sidebar" title="Close sidebar">⇤</button></div>
+    <button type="button" id="new-chat" class="new"><span aria-hidden="true">＋</span> New chat</button>
+    <nav class="history" aria-label="Chat history">
+      <h2>Chats</h2><div id="chat-list"></div>
+    </nav>
+    <div class="profile"><span class="profile-icon" aria-hidden="true">D</span><div><strong>Demo workspace</strong><small>Fictional data only</small></div></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left"><button type="button" id="open-sidebar" class="icon" aria-label="Open sidebar" aria-controls="sidebar" title="Open sidebar">☰</button><h1>School assistant</h1><span class="badge"><span aria-hidden="true"></span> Demo</span></div>
+      <div class="persona"><label for="persona">Demo role</label><div class="select-wrap"><select id="persona" disabled></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></div></div>
+    </header>
+    <main id="scroll-area" class="scroll-area">
+      <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+        <div class="welcome-content">
+          <div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 8 2.5v12L3 18zm18 0-8 2.5v12l8-2.5z"/><path d="M12 2v4M10 4h4"/></svg></div>
+          <p class="eyebrow">YOUR SCHOOL DAY</p>
+          <h2 id="welcome-title">What can I help with?</h2>
+          <p class="welcome-copy">Choose a demo role to see a different view of the same fictional school day. Every record shows its source and update time.</p>
+          <div class="prompts" aria-label="Suggested prompts">
+            <button type="button" data-question="What’s new for me today?"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8m-8 4h8m-8 3h4"/></svg></span><span><strong>Daily briefing</strong><small>Get today’s key updates</small></span></button>
+            <button type="button" data-question="Show my schedule"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14v12H5zM8 5v4m8-4v4M5 11h14m-10 4h2"/></svg></span><span><strong>My schedule</strong><small>Check classes and events</small></span></button>
+            <button type="button" data-question="What’s due?"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 12l3 3 5-6"/></svg></span><span><strong>What’s due?</strong><small>Find upcoming deadlines</small></span></button>
+            <button type="button" data-question="Show my notices"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10h4l9-4v12l-9-4H5zM8 14l2 5m10-9v4"/></svg></span><span><strong>School notices</strong><small>Read announcements</small></span></button>
+          </div>
+          <p class="example">New here? <button id="try-sample" type="button">Try a typed question</button></p>
+          <details class="walkthrough">
+            <summary>Watch the 27-second walkthrough</summary>
+            <video controls playsinline preload="none" aria-label="Illustrated DPS GPT walkthrough" src="https://dps-gpt-school-briefing-demo.silkyloon.chatgpt.site/walkthrough.mp4"></video>
+            <a href="https://dps-gpt-school-briefing-demo.silkyloon.chatgpt.site/walkthrough.mp4">Open walkthrough video</a>
+            <p>Illustrated and captioned. Covers a briefing, a typed question, role switching and an unanswered question.</p>
+          </details>
+        </div>
+      </section>
+      <section id="messages" class="messages" role="log" aria-label="Conversation" aria-live="polite" hidden></section>
+    </main>
+    <footer class="footer">
+      <form id="chat">
+        <label class="sr-only" for="question">Message DPS GPT</label>
+        <input id="question" placeholder="Ask about your school day…" maxlength="300" autocomplete="off" required>
+        <button id="send" type="submit" class="send" aria-label="Send message" title="Send message" disabled><span aria-hidden="true">↑</span></button>
+      </form>
+      <p id="demo-note">Independent prototype · Fictional data only · Not an official school service. Please do not enter personal information.</p>
+    </footer>
+  </div>
+  <button type="button" id="scrim" aria-label="Close sidebar" tabindex="-1" hidden></button>
+</div>
+<script src="./search.js"></script><script type="application/json" id="offline-data">{"personas":[{"key":"visitor","label":"Visitor · Cedar"},{"key":"student-a","label":"Student A · Cedar"},{"key":"student-b","label":"Student B · Cedar"},{"key":"guardian-a","label":"Guardian · linked to A"},{"key":"guardian-unlinked","label":"Guardian · no active link"},{"key":"teacher-a","label":"Teacher · Class 7A"},{"key":"student-pine","label":"Student · Pine"}],"data":{"visitor":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Visitor · Cedar","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"student-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student A · Cedar","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-b":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student B · Cedar","items":[{"category":"Deadlines","title":"Student B geometry worksheet due","time":"14:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"guardian-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · linked to A","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"guardian-unlinked":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · no active link","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"teacher-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Teacher · Class 7A","items":[{"category":"Schedule","title":"Class 7A lab supervision","time":"10:30","source":"Cedar demo duty roster","updated":"2026-12-03T08:45:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-pine":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student · Pine","items":[{"category":"Schedule","title":"Pine Student A music practice","time":"13:00","source":"Pine demo timetable","updated":"2026-12-03T08:20:00+05:30"},{"category":"Notices","title":"Pine activity fair","time":"15:00","source":"Pine demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}}}}</script><script>"use strict";
+const $ = (id) => document.getElementById(id);
+const persona = $("persona"), question = $("question"), list = $("chat-list");
+const welcome = $("welcome"), messages = $("messages"), send = $("send");
+const sidebar = $("sidebar"), scrim = $("scrim"), viewport = matchMedia("(max-width: 760px)");
+const threads = [];
+let active = null;
+function add(parent, tag, value, cls) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+const offline = JSON.parse(document.querySelector("#offline-data").textContent);
+async function request(path, data) {
+  if (path === "/api/personas") return offline.personas;
+  const demo = offline.data[data.persona];
+  if (!demo) throw Error("Unknown demo persona.");
+  if (path === "/api/briefing") return demo.briefing;
+  return globalThis.demoAnswer(data.question, demo.briefing);
+}
+const stamp = new Intl.DateTimeFormat("en-IN", {dateStyle:"medium", timeStyle:"short", timeZone:"Asia/Kolkata"});
+function toggleSidebar(open, focus = false) {
+  sidebar.hidden = !open;
+  scrim.hidden = !open || !viewport.matches;
+  $("open-sidebar").setAttribute("aria-expanded", String(open));
+  if (focus) $(open ? "new-chat" : "open-sidebar").focus();
+}
+function syncSend() {
+  send.disabled = persona.disabled || !active || active.pending || !question.value.trim();
+}
+function focusComposer() {
+  if (!viewport.matches) question.focus();
+}
+function history() {
+  list.replaceChildren();
+  for (const thread of threads.filter(t => t.persona === persona.value)) {
+    const button = add(list,"button",thread.title || "New chat","thread");
+    button.type = "button";
+    if (thread === active) button.setAttribute("aria-current","true");
+    button.addEventListener("click", () => {
+      active = thread;
+      question.value = "";
+      draw();
+      if (viewport.matches) toggleSidebar(false, true);
+    });
+  }
+}
+function draw() {
+  history();
+  const turns = active?.turns || [];
+  welcome.hidden = turns.length > 0;
+  messages.hidden = turns.length === 0;
+  messages.replaceChildren();
+  for (const turn of turns) {
+    const row = add(messages,"article","", "turn " + turn.type);
+    row.setAttribute("aria-label", turn.type === "user" ? "You" : "DPS GPT");
+    if (!turn.data) {
+      row.textContent = turn.text;
+      continue;
+    }
+    const {data} = turn;
+    add(row,"p","DPS GPT","assistant-name");
+    add(row,"p",data.reply || "Here’s your school briefing.","assistant-lead");
+    add(row,"small","As of " + stamp.format(new Date(data.asOf)) + " IST","reply-time");
+    for (const category of ["Schedule","Deadlines","Notices"]) {
+      const items = data.items.filter(x => x.category === category);
+      if (!items.length) continue;
+      add(row,"h3",category);
+      const ul = add(row,"ul","","source-list");
+      for (const item of items) {
+        const li = add(ul,"li","","source-item");
+        const heading = add(li,"div","","source-heading");
+        add(heading,"time",item.time,"item-time");
+        add(heading,"strong",item.title);
+        const sourceLine = add(li,"div","","source-meta");
+        add(sourceLine,"span",item.source,"source-pill");
+        add(sourceLine,"small","Updated " + stamp.format(new Date(item.updated)) + " IST","source-time");
+      }
+    }
+    if (!data.items.length && !data.reply) add(row,"p","No verified updates for this demo persona.");
+    if (data.warning) add(row,"p",data.warning,"note");
+  }
+  if (active?.pending) add(messages,"p","Checking demo sources…","meta");
+  $("scroll-area").scrollTop = $("scroll-area").scrollHeight;
+  syncSend();
+}
+function newChat() {
+  if (persona.disabled) return;
+  const existing = threads.find(t => t.persona === persona.value && !t.turns.length);
+  if (existing) active = existing;
+  else {
+    active = {persona:persona.value, title:"", turns:[], pending:false};
+    threads.unshift(active);
+  }
+  question.value = "";
+  draw();
+}
+async function ask(value) {
+  const text = value.trim();
+  const thread = active;
+  if (!text || text.length > 300 || !thread || thread.pending || persona.disabled) return;
+  if (!thread.title) thread.title = text;
+  thread.turns.push({type:"user",text});
+  thread.pending = true;
+  question.value = "";
+  draw();
+  try {
+    const isBriefing = /^what[’']s new for me today\??$/i.test(text) || /^daily briefing$/i.test(text);
+    const data = isBriefing ? await request("/api/briefing",{persona:thread.persona}) :
+      await request("/api/follow-up",{persona:thread.persona,question:text});
+    thread.turns.push({type:"assistant",data});
+  } catch (error) {
+    thread.turns.push({type:"assistant",text:error.message});
+  } finally {
+    thread.pending = false;
+    if (active === thread) draw();
+  }
+}
+$("open-sidebar").addEventListener("click", () => toggleSidebar(true,true));
+$("close-sidebar").addEventListener("click", () => toggleSidebar(false,true));
+scrim.addEventListener("click", () => toggleSidebar(false,true));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && viewport.matches && !sidebar.hidden) toggleSidebar(false,true);
+});
+viewport.addEventListener("change", () => toggleSidebar(!viewport.matches));
+toggleSidebar(!viewport.matches);
+$("new-chat").addEventListener("click", () => {
+  newChat();
+  if (viewport.matches) toggleSidebar(false,true);
+  focusComposer();
+});
+persona.addEventListener("change", newChat);
+question.addEventListener("input",syncSend);
+$("try-sample").addEventListener("click", () => {
+  const examples = {
+    "visitor":"When is the open house?",
+    "student-a":"When is my science lab?",
+    "student-b":"What’s my homework?",
+    "guardian-a":"What’s due today?",
+    "guardian-unlinked":"Show my notices",
+    "teacher-a":"When is lab supervision?",
+    "student-pine":"When is the activity fair?"
+  };
+  question.value = examples[persona.value] || "What’s new for me today?";
+  syncSend();
+  question.focus();
+});
+$("chat").addEventListener("submit", event => {
+  event.preventDefault();
+  ask(question.value);
+});
+document.querySelectorAll("[data-question]").forEach(button => {
+  button.addEventListener("click", () => ask(button.dataset.question));
+});
+request("/api/personas").then(items => {
+  for (const item of items) add(persona,"option",item.label).value = item.key;
+  persona.value = "student-a";
+  persona.disabled = false;
+  newChat();
+}).catch(error => {
+  $("demo-note").textContent = error.message;
+});
+</script></body>
+</html>
