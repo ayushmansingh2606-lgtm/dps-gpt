@@ -28,3 +28,7 @@ A screenshot exposed that “when new admission start” was incorrectly handled
 ## DPS Varanasi design (2026-12-03)
 
 The concept demo now uses the logo from the official school's homepage and a green palette. The public draft links to the source asset rather than redistributing the image as a repository file; the hosted demo serves the verified original. Added a plain-language proposed access guide. All role and public website regression checks passed; no private data, school login or new permissions were added.
+
+## Staff workflows, language follow-ups, and phone UI
+
+Added two clear starts, a role briefing with a fictional office profile, an isolated staff workspace (draft, publish, correct, retire), browser-local issue reports for staff review, and scoped English/Hindi/Hinglish follow-ups on selected public topics. Notice and feedback storage is local to the browser, no submission reaches the school, and no authentication or real role access is implemented. Ran 198 reply cases and prior retrieval tests, public source checks, context tests, 4 notice tests, and feedback storage tests. A narrow browser frame is provided at phone-preview.html; it is not an iPhone-device certification.
