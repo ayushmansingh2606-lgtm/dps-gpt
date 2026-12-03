@@ -12,3 +12,7 @@
 - The ordinary text composer remains usable without starting the tour.
 - The principal persona shows fictional aggregate attendance and operational notices; it never receives individual learner deadlines.
 - 24 automated checks passed, including six new role and scenario checks. The existing video is an illustrated walkthrough of the original chat flow.
+
+## Reply coverage (2026-12-03)
+
+176 reply-coverage cases across all eight fictional personas passed, plus the prior 24 scope and tour checks. Vague inputs ask for detail, unsupported questions get an honest fallback, and context-appropriate follow-up buttons are derived only from each role's visible demo categories. This is tested coverage of the provided cases, not a claim that the demo knows every answer.

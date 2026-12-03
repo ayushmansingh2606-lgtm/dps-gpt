@@ -13,16 +13,22 @@
   const clean = value => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const terms = value => [...new Set(clean(value).split(" ").filter(x => x && !stop.has(x)).map(x=>aliases[x]||x))];
   function answer(question, digest) {
-    const text = clean(question);
-    const out = (items, reply, warning=null) => ({...digest,items,reply,warning});
-    const unsupported = () => out([],"I couldn’t find that in the records for this demo role. Try asking about a listed class, deadline or notice.");
-    if (/^(hi|hello|hey|help|what can i ask|what can you do)$/.test(text)) {
-      return out([],"I can look up schedules, deadlines and notices from fictional school records. Try “When is the science lab?” or “What’s due today?”");
+    const text = clean(String(question ?? ""));
+    const promptByCategory = {Schedule:"Show my schedule",Deadlines:"What’s due?",Notices:"Show my notices"};
+    const suggestions = [...new Set(digest.items.map(item=>promptByCategory[item.category]).filter(Boolean))];
+    if (!suggestions.length) suggestions.push("What can I ask?");
+    const out = (items, reply, warning=null, next=[]) => ({...digest,items,reply,warning,suggestions:next});
+    const unsupported = () => out([],"I couldn’t find that in the fictional records for this demo role. Try one of the questions below.",null,suggestions);
+    if (/^(hi|hello|hey|namaste|help|what can i ask|what can you do|what is dps gpt|what s dps gpt|how does (this|the) demo work)$/.test(text)) {
+      return out([],"I can look up schedules, deadlines and notices from fictional school records. The demo only uses records for the role you selected.",null,suggestions);
     }
     if (/^(who am i|what role am i viewing as|what role am i|which persona am i)$/.test(text)) {
       return out([],"You’re viewing the demo as " + digest.persona + ".");
     }
-    if (!text || outside.test(text)) return unsupported();
+    if (outside.test(text)) return out([],"This demo only contains records for one fictional school day, 3 December 2026. I don’t have verified records for other dates or campuses in this view.",null,suggestions);
+    if (!text || /^(what|when|where|how|why|who|can you tell me|tell me more|more|details)$/.test(text)) {
+      return out([],"What would you like to check? You can ask about a specific class, deadline, or school notice.",null,suggestions);
+    }
     if (/^(?:what s new(?: for me today)?|daily briefing|(?:show )?(?:my |the )?daily briefing|today|what do i have today|what is happening today|what s happening today)$/.test(text)) {
       return out(digest.items,"Here’s your school briefing.",digest.warning);
     }
@@ -42,7 +48,7 @@
     const general = /^(?:(?:show|list|check) (?:all |me |me my |my |the )?|what s |what are (?:my |the )?|what is (?:my |the )?|do i have (?:any )?|any )?(?:today s |my |school )?(?:schedule|timetable|classes|periods|events|calendar|due|deadlines|homework|assignments|coursework|submissions|notices|news|announcements|bulletins)(?: (?:and|or) (?:my |school )?(?:schedule|deadlines|homework|notices|announcements))?(?: today| this morning| this afternoon)?$/;
     if (selected.length && (general.test(text) || /^(?:what(?: s| is) (?:my )?(?:homework|due)|what classes do i have|what homework do i have)(?: today)?$/.test(text))) {
       const items = digest.items.filter(item=>selected.includes(item.category));
-      return out(items,items.length ? "Here’s what I found." : "No verified items for that question in this demo.",digest.warning);
+      return out(items,items.length ? "Here’s what I found." : "I don’t see any verified items in that category for this demo role.",digest.warning,items.length ? [] : suggestions);
     }
     if (day.test(text) && /^(?:what do i need to know|what should i know|brief me)/.test(text)) {
       return out(digest.items,"Here’s your school briefing.",digest.warning);

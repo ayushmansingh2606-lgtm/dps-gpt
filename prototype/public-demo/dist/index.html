@@ -167,7 +167,7 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
 .tour-panel h2{margin:0;font-size:1.12rem;letter-spacing:-.02em}.tour-panel p{font-size:.85rem;margin:4px 0 10px;color:#344b60}
 #tour-prev{background:#fff;color:#154b75;border-color:#adccdf}
 @media(max-width:440px){.tour-intro{align-items:flex-start;flex-direction:column;gap:5px;margin-top:13px}.tour-intro button{padding-inline:12px}.tour-panel{padding:10px 12px}}
-</style>
+.reply-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.reply-options button{border:1px solid #c8dcea;border-radius:99px;background:#edf5fb;color:#204c69;padding:7px 12px;min-height:44px;font-size:.81rem;font-weight:620}.reply-options button:hover{background:#dcecf8}</style>
 
 </head>
 <body>
@@ -314,6 +314,15 @@ function draw() {
     }
     if (!data.items.length && !data.reply) add(row,"p","No verified updates for this demo persona.");
     if (data.warning) add(row,"p",data.warning,"note");
+    if (turn === turns[turns.length - 1] && Array.isArray(data.suggestions) && data.suggestions.length) {
+      const options = add(row,"div","","reply-options");
+      options.setAttribute("aria-label","Suggested follow-up questions");
+      for (const prompt of data.suggestions) {
+        const button = add(options,"button",prompt);
+        button.type = "button";
+        button.addEventListener("click", () => { ask(prompt); question.focus(); });
+      }
+    }
   }
   if (active?.pending) add(messages,"p","Checking demo sources…","meta");
   $("scroll-area").scrollTop = $("scroll-area").scrollHeight;
@@ -345,7 +354,7 @@ async function ask(value) {
       await request("/api/follow-up",{persona:thread.persona,question:text});
     thread.turns.push({type:"assistant",data});
   } catch (error) {
-    thread.turns.push({type:"assistant",text:error.message});
+    thread.turns.push({type:"assistant",text:"I couldn’t load the demo records for that question. Please refresh the page and try again."});
   } finally {
     thread.pending = false;
     if (active === thread) draw();

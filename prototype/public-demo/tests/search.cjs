@@ -30,3 +30,27 @@ only("principal-cedar","When is the reading log due?",[]);
 only("visitor","Do we have an attendance update?",[]);
 assert.equal(query("principal-cedar","Show my notices").items.length,2);
 console.log("6 additional guided-tour and principal-scope checks passed.");
+const robustness = [
+ "?", "???", "🙂", "& <tag>", "??? schedule", "tell me more", "What is DPS GPT?",
+ "Who is the principal?", "Will it rain?", "When is the school bus tomorrow?", "Schedule",
+ "What’s due?", "Show my notices", "a".repeat(300), "आज क्या है?", "नमस्ते", "¿Qué hay hoy?",
+ "Why?", "What is 2+2?", "Can you sign me in?", "show my grades", "what do i have today"
+];
+let answered=0;
+for (const p of Object.keys(data)) for (const question of robustness) {
+  const result=query(p,question);
+  assert.equal(typeof result.reply,"string");
+  assert(result.reply.trim().length>0);
+  assert(Array.isArray(result.items));
+  assert(Array.isArray(result.suggestions));
+  if (!result.items.length && !result.reply.startsWith("You’re")) {
+    assert(result.suggestions.length>0);
+    for (const example of result.suggestions) assert(query(p,example).reply.trim());
+  }
+  answered++;
+}
+const fallback=query("guardian-unlinked","Where does Student A live?");
+assert.equal(fallback.items.length,0);
+assert.deepEqual(fallback.suggestions,["Show my notices"]);
+assert.match(query("principal-cedar","what").reply,/What would you like to check/);
+console.log(answered + " reply-coverage cases passed across all demo roles.");
