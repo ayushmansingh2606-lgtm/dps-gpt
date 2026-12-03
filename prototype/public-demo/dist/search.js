@@ -8,7 +8,7 @@
     Deadlines: /\b(due|deadlines?|homework|assignments?|coursework|submissions?)\b/,
     Notices: /\b(notices?|news|announcements?|bulletins?)\b/
   };
-  const stop = new Set("a about an and are as at be can could current do for from give have how i in is it know list me my of on please s show tell that the there this time to today want was what when where which who will with would you your".split(" "));
+  const stop = new Set("a about an and any are as at be can could current do for from give have how i in is it know list me my of on please s show tell that the there this time to today update updates want was what when where which who will with would we you your".split(" "));
   const aliases = { labs:"lab", laboratory:"lab", libraries:"library", deadlines:"due", assignment:"due", assignments:"due" };
   const clean = value => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const terms = value => [...new Set(clean(value).split(" ").filter(x => x && !stop.has(x)).map(x=>aliases[x]||x))];

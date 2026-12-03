@@ -155,7 +155,19 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
 }
 @media(max-width:340px){.prompts{grid-template-columns:1fr}.prompts button{min-height:44px}.prompts small{display:none}}
 @media(max-width:340px){.topbar h1{font-size:.8rem}select{max-width:42vw}}
-.example{margin:13px auto 0!important;font-size:.82rem}.example button{min-height:42px;background:none;border:0;color:#154b75;font-weight:700;text-decoration:underline;text-underline-offset:.16em;padding:0 6px}.walkthrough{width:min(100%,590px);margin:7px auto 0;text-align:left;font-size:.85rem;color:#244761}.walkthrough summary{cursor:pointer;padding:10px 14px;min-height:44px;border:1px solid #d3e2ee;border-radius:12px;background:#edf5fb;font-weight:650}.walkthrough[open] summary{margin-bottom:8px}.walkthrough video{display:block;width:100%;border-radius:12px;background:#edf3f8}.walkthrough a{color:#154b75}.walkthrough p{font-size:.76rem;margin-top:7px}</style>
+.example{margin:13px auto 0!important;font-size:.82rem}.example button{min-height:42px;background:none;border:0;color:#154b75;font-weight:700;text-decoration:underline;text-underline-offset:.16em;padding:0 6px}.walkthrough{width:min(100%,590px);margin:7px auto 0;text-align:left;font-size:.85rem;color:#244761}.walkthrough summary{cursor:pointer;padding:10px 14px;min-height:44px;border:1px solid #d3e2ee;border-radius:12px;background:#edf5fb;font-weight:650}.walkthrough[open] summary{margin-bottom:8px}.walkthrough video{display:block;width:100%;border-radius:12px;background:#edf3f8}.walkthrough a{color:#154b75}.walkthrough p{font-size:.76rem;margin-top:7px}
+.tour-intro{width:min(100%,590px);margin:21px auto 0;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#eaf4ff;border:1px solid #cee3f4;border-radius:15px;padding:12px 14px}
+.tour-intro strong{font-size:.92rem}.tour-intro p{font-size:.77rem;color:#425a70;margin:3px 0 0}
+.tour-intro button,.tour-actions button{flex:none;min-height:44px;border:1px solid #154b75;border-radius:10px;padding:7px 11px;background:#154b75;color:#fff;font-size:.82rem;font-weight:700}
+.tour-intro button:disabled,.tour-actions button:disabled{opacity:.65;cursor:not-allowed}.tour-intro+.prompts{margin-top:13px}
+.tour-panel{width:min(100%,730px);margin:17px auto 0;background:#eaf4ff;border:1px solid #c9dfef;border-radius:15px;padding:12px 16px}
+.tour-bar,.tour-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tour-bar span{font-size:.72rem;color:#245372;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.tour-bar button{border:0;color:#244d69;background:transparent;min-height:44px;font-size:.8rem;text-decoration:underline}
+.tour-panel h2{margin:0;font-size:1.12rem;letter-spacing:-.02em}.tour-panel p{font-size:.85rem;margin:4px 0 10px;color:#344b60}
+#tour-prev{background:#fff;color:#154b75;border-color:#adccdf}
+@media(max-width:440px){.tour-intro{align-items:flex-start;flex-direction:column;gap:5px;margin-top:13px}.tour-intro button{padding-inline:12px}.tour-panel{padding:10px 12px}}
+</style>
 
 </head>
 <body>
@@ -180,6 +192,10 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
           <p class="eyebrow">YOUR SCHOOL DAY</p>
           <h2 id="welcome-title">What can I help with?</h2>
           <p class="welcome-copy">Choose a demo role to see a different view of the same fictional school day. Every record shows its source and update time.</p>
+          <section class="tour-intro" aria-label="Guided tour">
+            <div><strong>Try four school scenarios</strong><p>See how the same question gets a different answer when access changes.</p></div>
+            <button id="start-tour" type="button" disabled>Start guided tour <span aria-hidden="true">→</span></button>
+          </section>
           <div class="prompts" aria-label="Suggested prompts">
             <button type="button" data-question="What’s new for me today?"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8m-8 4h8m-8 3h4"/></svg></span><span><strong>Daily briefing</strong><small>Get today’s key updates</small></span></button>
             <button type="button" data-question="Show my schedule"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14v12H5zM8 5v4m8-4v4M5 11h14m-10 4h2"/></svg></span><span><strong>My schedule</strong><small>Check classes and events</small></span></button>
@@ -195,6 +211,12 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
           </details>
         </div>
       </section>
+      <section id="tour-panel" class="tour-panel" aria-labelledby="tour-title" hidden>
+        <div class="tour-bar"><span id="tour-progress" aria-live="polite"></span><button type="button" id="exit-tour">Exit tour</button></div>
+        <h2 id="tour-title" tabindex="-1"></h2>
+        <p id="tour-hint"></p>
+        <div class="tour-actions"><button id="tour-prev" type="button">Back</button><button id="tour-next" type="button">Next scenario</button></div>
+      </section>
       <section id="messages" class="messages" role="log" aria-label="Conversation" aria-live="polite" hidden></section>
     </main>
     <footer class="footer">
@@ -208,7 +230,7 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
   </div>
   <button type="button" id="scrim" aria-label="Close sidebar" tabindex="-1" hidden></button>
 </div>
-<script src="./search.js"></script><script type="application/json" id="offline-data">{"personas":[{"key":"visitor","label":"Visitor · Cedar"},{"key":"student-a","label":"Student A · Cedar"},{"key":"student-b","label":"Student B · Cedar"},{"key":"guardian-a","label":"Guardian · linked to A"},{"key":"guardian-unlinked","label":"Guardian · no active link"},{"key":"teacher-a","label":"Teacher · Class 7A"},{"key":"student-pine","label":"Student · Pine"}],"data":{"visitor":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Visitor · Cedar","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"student-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student A · Cedar","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-b":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student B · Cedar","items":[{"category":"Deadlines","title":"Student B geometry worksheet due","time":"14:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"guardian-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · linked to A","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"guardian-unlinked":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · no active link","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"teacher-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Teacher · Class 7A","items":[{"category":"Schedule","title":"Class 7A lab supervision","time":"10:30","source":"Cedar demo duty roster","updated":"2026-12-03T08:45:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-pine":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student · Pine","items":[{"category":"Schedule","title":"Pine Student A music practice","time":"13:00","source":"Pine demo timetable","updated":"2026-12-03T08:20:00+05:30"},{"category":"Notices","title":"Pine activity fair","time":"15:00","source":"Pine demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}}}}</script><script>"use strict";
+<script src="./search.js"></script><script type="application/json" id="offline-data">{"personas":[{"key":"visitor","label":"Visitor · Cedar"},{"key":"student-a","label":"Student A · Cedar"},{"key":"student-b","label":"Student B · Cedar"},{"key":"guardian-a","label":"Guardian · linked to A"},{"key":"guardian-unlinked","label":"Guardian · no active link"},{"key":"teacher-a","label":"Teacher · Class 7A"},{"key":"student-pine","label":"Student · Pine"},{"key":"principal-cedar","label":"Principal · Cedar"}],"data":{"visitor":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Visitor · Cedar","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"student-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student A · Cedar","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-b":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student B · Cedar","items":[{"category":"Deadlines","title":"Student B geometry worksheet due","time":"14:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"guardian-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · linked to A","items":[{"category":"Schedule","title":"Student A science lab","time":"11:00","source":"Cedar demo timetable","updated":"2026-12-03T08:15:00+05:30"},{"category":"Deadlines","title":"Student A reading log due","time":"16:00","source":"Cedar demo assignments","updated":"2026-12-03T08:00:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"guardian-unlinked":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Guardian · no active link","items":[{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"teacher-a":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Teacher · Class 7A","items":[{"category":"Schedule","title":"Class 7A lab supervision","time":"10:30","source":"Cedar demo duty roster","updated":"2026-12-03T08:45:00+05:30"},{"category":"Notices","title":"Library open house","time":"15:30","source":"Cedar demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":"Some eligible demo information could not be verified for this date."}},"student-pine":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Student · Pine","items":[{"category":"Schedule","title":"Pine Student A music practice","time":"13:00","source":"Pine demo timetable","updated":"2026-12-03T08:20:00+05:30"},{"category":"Notices","title":"Pine activity fair","time":"15:00","source":"Pine demo bulletin","updated":"2026-12-03T07:30:00+05:30"}],"warning":null}},"principal-cedar":{"briefing":{"asOf":"2026-12-03T10:00:00+05:30","timezone":"Asia/Kolkata","persona":"Principal · Cedar","items":[{"category":"Schedule","title":"Campus operations huddle","time":"14:15","source":"Cedar demo leadership calendar","updated":"2026-12-03T09:00:00+05:30"},{"category":"Notices","title":"Campus attendance: 284 of 300 students present (95% rounded)","time":"09:30","source":"Cedar demo aggregate roll-up","updated":"2026-12-03T09:30:00+05:30"},{"category":"Notices","title":"Two timetable changes awaiting staff confirmation","time":"09:45","source":"Cedar demo operations register","updated":"2026-12-03T09:45:00+05:30"}],"warning":null}}}}</script><script>"use strict";
 const $ = (id) => document.getElementById(id);
 const persona = $("persona"), question = $("question"), list = $("chat-list");
 const welcome = $("welcome"), messages = $("messages"), send = $("send");
@@ -250,6 +272,7 @@ function history() {
     button.type = "button";
     if (thread === active) button.setAttribute("aria-current","true");
     button.addEventListener("click", () => {
+      endTour(false);
       active = thread;
       question.value = "";
       draw();
@@ -337,11 +360,55 @@ document.addEventListener("keydown", e => {
 viewport.addEventListener("change", () => toggleSidebar(!viewport.matches));
 toggleSidebar(!viewport.matches);
 $("new-chat").addEventListener("click", () => {
+  endTour(false);
   newChat();
   if (viewport.matches) toggleSidebar(false,true);
   focusComposer();
 });
-persona.addEventListener("change", newChat);
+let tourStep = -1;
+let tourRun = 0;
+const tour = [
+  {persona:"student-a", title:"A student’s day", hint:"Look for the 11:00 science lab and its timetable source.", question:"What’s new for me today?"},
+  {persona:"guardian-a", title:"A linked guardian", hint:"This fictional guardian can see Student A’s reading-log deadline.", question:"When is the reading log due?"},
+  {persona:"guardian-unlinked", title:"The same question, without access", hint:"This fictional guardian is not linked to Student A. The same question should not reveal the assignment.", question:"When is the reading log due?"},
+  {persona:"principal-cedar", title:"A principal’s overview", hint:"Look for school-wide attendance and operational updates, not individual student records.", question:"Show my notices"}
+];
+function endTour(focus = true) {
+  tourStep = -1;
+  tourRun++;
+  $("tour-panel").hidden = true;
+  if (focus) question.focus();
+}
+async function goTour(index) {
+  if (persona.disabled || !tour[index]) return;
+  const step = tour[index], run = ++tourRun;
+  tourStep = index;
+  persona.value = step.persona;
+  active = {persona:step.persona, title:"", turns:[], pending:false};
+  threads.unshift(active);
+  question.value = "";
+  $("tour-panel").hidden = false;
+  $("tour-progress").textContent = "Guided tour · " + (index + 1) + " of " + tour.length;
+  $("tour-title").textContent = step.title;
+  $("tour-hint").textContent = step.hint;
+  $("tour-prev").disabled = true;
+  $("tour-next").disabled = true;
+  $("tour-next").textContent = index === tour.length - 1 ? "Finish tour" : "Next scenario";
+  await ask(step.question);
+  if (run !== tourRun) return;
+  $("tour-prev").disabled = index === 0;
+  $("tour-next").disabled = false;
+  $("tour-title").focus();
+  $("scroll-area").scrollTop = 0;
+}
+$("start-tour").addEventListener("click", () => goTour(0));
+$("exit-tour").addEventListener("click", () => endTour());
+$("tour-prev").addEventListener("click", () => goTour(tourStep - 1));
+$("tour-next").addEventListener("click", () => {
+  if (tourStep === tour.length - 1) endTour();
+  else goTour(tourStep + 1);
+});
+persona.addEventListener("change", () => { endTour(false); newChat(); });
 question.addEventListener("input",syncSend);
 $("try-sample").addEventListener("click", () => {
   const examples = {
@@ -351,7 +418,8 @@ $("try-sample").addEventListener("click", () => {
     "guardian-a":"What’s due today?",
     "guardian-unlinked":"Show my notices",
     "teacher-a":"When is lab supervision?",
-    "student-pine":"When is the activity fair?"
+    "student-pine":"When is the activity fair?",
+    "principal-cedar":"Do we have an attendance update?"
   };
   question.value = examples[persona.value] || "What’s new for me today?";
   syncSend();
@@ -368,6 +436,7 @@ request("/api/personas").then(items => {
   for (const item of items) add(persona,"option",item.label).value = item.key;
   persona.value = "student-a";
   persona.disabled = false;
+  $("start-tour").disabled = false;
   newChat();
 }).catch(error => {
   $("demo-note").textContent = error.message;
