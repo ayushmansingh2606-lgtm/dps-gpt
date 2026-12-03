@@ -1,0 +1,1 @@
+{"name":"dps-varanasi-notice-desk","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start","test":"node --test tests/*.test.mjs"},"dependencies":{"next":"16.5.0","react":"19.2.7","react-dom":"19.2.7"}}
