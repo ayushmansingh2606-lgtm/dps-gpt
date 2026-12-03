@@ -24,3 +24,7 @@ Added six curated public website topics with direct links and a checked date. Pu
 ## Automatic school-topic routing (2026-12-03)
 
 A screenshot exposed that “when new admission start” was incorrectly handled as a fictional student question. Public-topic routing now works without a mode switch, including that exact phrase, school hours, admissions enquiries, teacher meetings and holidays. Tests cover close variants, regular-hours/holiday questions, private application status, and retention of fictional homework/lab routing. No current official holiday calendar was verified; the UI directs people to the school office rather than guessing.
+
+## DPS Varanasi design (2026-12-03)
+
+The concept demo now uses the logo from the official school's homepage and a green palette. The public draft links to the source asset rather than redistributing the image as a repository file; the hosted demo serves the verified original. Added a plain-language proposed access guide. All role and public website regression checks passed; no private data, school login or new permissions were added.

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Independent school assistant demo with fictional role scenarios and sourced public DPS Varanasi website information.">
-<title>DPS GPT · Independent school briefing demo</title>
+<title>DPS GPT for DPS Varanasi · Concept demo</title>
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202123;background:#fff}
@@ -167,7 +167,17 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
 .tour-panel h2{margin:0;font-size:1.12rem;letter-spacing:-.02em}.tour-panel p{font-size:.85rem;margin:4px 0 10px;color:#344b60}
 #tour-prev{background:#fff;color:#154b75;border-color:#adccdf}
 @media(max-width:440px){.tour-intro{align-items:flex-start;flex-direction:column;gap:5px;margin-top:13px}.tour-intro button{padding-inline:12px}.tour-panel{padding:10px 12px}}
-.reply-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.reply-options button{border:1px solid #c8dcea;border-radius:99px;background:#edf5fb;color:#204c69;padding:7px 12px;min-height:44px;font-size:.81rem;font-weight:620}.reply-options button:hover{background:#dcecf8}.public-teaser{width:min(100%,590px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px auto 0;padding:10px 12px;background:#fff;border:1px solid #d1dfe9;border-radius:13px;text-align:left}.public-teaser strong,.public-teaser small{display:block}.public-teaser small{font-size:.74rem;color:#455b6d}.public-teaser button{min-height:44px;flex:none;background:#eaf4fb;color:#154b75;border:1px solid #c3d9e8;border-radius:10px;padding:7px 9px;font-size:.8rem;font-weight:700}.website-source{margin:12px 0 0;padding:10px 12px;border:1px solid #dce7ef;border-radius:12px}.website-source h3{margin:0 0 6px}.website-source a{color:#184d78;font-weight:650;font-size:.84rem}@media(max-width:440px){.public-teaser{align-items:flex-start;flex-direction:column}}</style>
+.reply-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.reply-options button{border:1px solid #c8dcea;border-radius:99px;background:#edf5fb;color:#204c69;padding:7px 12px;min-height:44px;font-size:.81rem;font-weight:620}.reply-options button:hover{background:#dcecf8}.public-teaser{width:min(100%,590px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px auto 0;padding:10px 12px;background:#fff;border:1px solid #d1dfe9;border-radius:13px;text-align:left}.public-teaser strong,.public-teaser small{display:block}.public-teaser small{font-size:.74rem;color:#455b6d}.public-teaser button{min-height:44px;flex:none;background:#eaf4fb;color:#154b75;border:1px solid #c3d9e8;border-radius:10px;padding:7px 9px;font-size:.8rem;font-weight:700}.website-source{margin:12px 0 0;padding:10px 12px;border:1px solid #dce7ef;border-radius:12px}.website-source h3{margin:0 0 6px}.website-source a{color:#184d78;font-weight:650;font-size:.84rem}@media(max-width:440px){.public-teaser{align-items:flex-start;flex-direction:column}}
+:root{--ink:#1a2c24;--muted:#455d51;--nav:#f1f6f2;--line:#d7e5dc;--primary:#175c3a;--accent:#24634a;--accent-light:#e5f0e7}
+.school-logo{display:block;object-fit:contain;width:220px;height:auto;max-width:clamp(116px,34vw,220px);flex:0 1 auto}
+.topbar{border-color:#dce8df}.top-left{gap:8px}.sidebar{border-color:#dce8df}.mark,.welcome-mark{background:#175c3a}.welcome-mark{box-shadow:0 8px 22px #1b684530}.scroll-area{background:radial-gradient(ellipse at 50% 0%,#eaf4ec 0,transparent 58%),#f9fbfa}
+.welcome .eyebrow{color:#336b4a}.welcome h2{font-size:clamp(1.65rem,4.5vw,3rem);max-width:620px;margin-inline:auto}
+.badge{background:#edf6ed;border-color:#dceade;color:#25553b}.badge span{background:#27753e}.tour-intro,.tour-panel,.public-teaser{background:#eef7ef;border-color:#d1e2d6}.tour-intro button,.tour-actions button,.send{background:#175c3a;border-color:#175c3a}.public-teaser button{background:white;color:#175c3a;border-color:#a9c7b5}.tour-bar span{color:#2b5e42}.reply-options button{background:#eaf5ec;border-color:#cae0d0;color:#2a5b40}.source-pill,.user{background:#e9f3ec;color:#255d3f}
+.access-guide{width:min(100%,590px);margin:10px auto 0;text-align:left;border:1px solid #d7e5dc;border-radius:12px;background:#fff;font-size:.82rem;color:#2e4e3e}
+.access-guide summary{min-height:44px;padding:10px 12px;cursor:pointer;font-weight:650}.access-guide dl{padding:0 12px;margin:0}.access-guide dt{font-weight:700;margin-top:8px}.access-guide dd{margin:0;color:#40564a}.access-guide p{padding:10px 12px;font-size:.75rem}
+@media(max-width:520px){.top-left{gap:3px}.topbar{height:58px}.school-logo{max-width:38vw}.persona select{max-width:42vw}.topbar .badge{display:none}}
+@media(max-width:340px){.school-logo{max-width:33vw}.persona select{max-width:43vw}}
+</style>
 
 </head>
 <body>
@@ -182,16 +192,16 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
   </aside>
   <div class="main">
     <header class="topbar">
-      <div class="top-left"><button type="button" id="open-sidebar" class="icon" aria-label="Open sidebar" aria-controls="sidebar" title="Open sidebar">☰</button><h1>School assistant</h1><span class="badge"><span aria-hidden="true"></span> Demo</span></div>
+      <div class="top-left"><button type="button" id="open-sidebar" class="icon" aria-label="Open sidebar" aria-controls="sidebar" title="Open sidebar">☰</button><h1 class="sr-only">DPS GPT for DPS Varanasi</h1><img class="school-logo" src="https://dpsvaranasi.com/uploads/settings/DPS-Varanasi-LOGO-03_sc61717401753.png" alt="Delhi Public School Varanasi" width="1251" height="317"><span class="badge"><span aria-hidden="true"></span> Concept demo</span></div>
       <div class="persona"><label for="persona">Demo mode</label><div class="select-wrap"><select id="persona" disabled></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></div></div>
     </header>
     <main id="scroll-area" class="scroll-area">
       <section id="welcome" class="welcome" aria-labelledby="welcome-title">
         <div class="welcome-content">
           <div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 8 2.5v12L3 18zm18 0-8 2.5v12l8-2.5z"/><path d="M12 2v4M10 4h4"/></svg></div>
-          <p class="eyebrow">YOUR SCHOOL DAY</p>
-          <h2 id="welcome-title">What can I help with?</h2>
-          <p class="welcome-copy">Choose a demo role to see a different view of the same fictional school day. Every record shows its source and update time.</p>
+          <p class="eyebrow">DPS VARANASI SCHOOL ASSISTANT</p>
+          <h2 id="welcome-title">How can I help with your school day?</h2>
+          <p class="welcome-copy">Ask about admissions, timings, or other public information. Try a fictional role to see how access could change for students, guardians, teachers, and leadership.</p>
           <section class="tour-intro" aria-label="Guided tour">
             <div><strong>Try four school scenarios</strong><p>See how the same question gets a different answer when access changes.</p></div>
             <button id="start-tour" type="button" disabled>Start guided tour <span aria-hidden="true">→</span></button>
@@ -203,6 +213,17 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
             <button type="button" data-question="Show my notices"><span class="prompt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10h4l9-4v12l-9-4H5zM8 14l2 5m10-9v4"/></svg></span><span><strong>School notices</strong><small>Read announcements</small></span></button>
           </div>
           <div class="public-teaser"><span><strong>Real school information</strong><small>Ask about DPS Varanasi’s official website, separate from the fictional scenarios.</small></span><button id="open-public-info" type="button" disabled>Ask about the website</button></div>
+          <details class="access-guide">
+            <summary>Who would see what?</summary>
+            <dl>
+              <dt>Everyone</dt><dd>Published information like admissions, office contacts, and regular school timings.</dd>
+              <dt>Student</dt><dd>Their own records and material for their class.</dd>
+              <dt>Guardian</dt><dd>Only records approved for the child they’re verified to represent.</dd>
+              <dt>Teacher and staff</dt><dd>Assigned classes or the information their job requires.</dd>
+              <dt>Principal</dt><dd>School-wide summaries by default. Individual cases require separate permission.</dd>
+            </dl>
+            <p>Proposed access rules. The demo uses fictional role data and does not sign people into school systems.</p>
+          </details>
           <p class="example">New here? <button id="try-sample" type="button">Try a typed question</button></p>
           <details class="walkthrough">
             <summary>Watch the 27-second walkthrough</summary>
@@ -226,7 +247,7 @@ select{appearance:none;border-color:#d6e0ec;padding-inline:12px 31px;color:#2643
         <input id="question" placeholder="Ask about admissions, school timings, or your demo day…" maxlength="300" autocomplete="off" required>
         <button id="send" type="submit" class="send" aria-label="Send message" title="Send message" disabled><span aria-hidden="true">↑</span></button>
       </form>
-      <p id="demo-note">Independent prototype · Fictional role scenarios and sourced public website information. Not an official school service. Do not enter personal information.</p>
+      <p id="demo-note">DPS Varanasi concept demo · Public website information and fictional role scenarios. Not a live school service. Do not enter personal information.</p>
     </footer>
   </div>
   <button type="button" id="scrim" aria-label="Close sidebar" tabindex="-1" hidden></button>
