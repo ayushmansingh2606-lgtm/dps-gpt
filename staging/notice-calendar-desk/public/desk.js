@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const editor = $('draft'), login = $('login'), ask = $('ask');
   let role = 'public', editId = null, editRevision = null, answerEpoch = 0;
+  let refreshEpoch = 0;
   function node(tag, text, className) {
     const element = document.createElement(tag);
     if (text) element.textContent = text;
@@ -13,13 +14,17 @@
     $('feedback').textContent = text;
     $('feedback').dataset.error = String(error);
   }
-  async function api(payload) {
-    const response = await fetch('/api/desk', {
+  async function api(payload, query = '') {
+    const response = await fetch('/api/desk' + query, {
       credentials:'same-origin', cache:'no-store',
       ...(payload && {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(typeof result.error === 'string' ? result.error : 'Staging service is unavailable. Try again.');
+    if (!response.ok) {
+      const error = new Error(typeof result.error === 'string' ? result.error : 'Staging service is unavailable. Try again.');
+      error.status = response.status;
+      throw error;
+    }
     return result;
   }
   function safeSource(text, value) {
@@ -29,7 +34,7 @@
       if (!['https:','http:'].includes(url.protocol) || url.username || url.password) throw new Error();
       const link = node('a',text); link.href = url.href;
       const targetId = url.origin === location.origin && url.pathname === '/' && url.searchParams.get('notice');
-      if (targetId && /^[a-z0-9-]+$/i.test(targetId)) link.href = '/#notice-' + targetId;
+      if (targetId && !url.searchParams.has('revision') && /^[a-z0-9-]+$/i.test(targetId)) link.href = '/#notice-' + targetId;
       return link;
     } catch { return node('span',text); }
   }
@@ -87,8 +92,20 @@
     }
   }
   async function refresh() {
-    const result = await api();
+    const epoch = ++refreshEpoch;
+    const result = await api().catch(error => {
+      if (epoch !== refreshEpoch || error.status !== 401) throw error;
+      answerEpoch++;
+      $('answer').replaceChildren();
+      return api();
+    });
+    if (epoch !== refreshEpoch) return;
+    const previousRole = role;
     role = ['viewer','editor','publisher'].includes(result.role) ? result.role : 'public';
+    if (previousRole !== 'public' && role === 'public') {
+      answerEpoch++;
+      $('answer').replaceChildren();
+    }
     const signedIn = role !== 'public';
     $('session').textContent = signedIn ? 'Signed in as ' + role + '.' : 'Preview access. Sign in with an authorized staging account to manage notices.';
     login.hidden = signedIn;
@@ -103,8 +120,23 @@
       history.append(node('li',entry.action + ' · ' + entry.title + ' · revision ' + entry.revision + (entry.at ? ' · ' + entry.at : '')));
     }
     renderList($('drafts'),editable() ? result.drafts : [],true);
-    renderList($('notices'),result.notices);
+    const notices = result.notices || [];
+    renderList($('notices'),notices);
     if (!editable()) { editor.reset(); editId = null; editRevision = null; ask.elements.family.checked = true; }
+
+    const params = new URLSearchParams(location.search);
+    const notice = params.get('notice'), revision = params.get('revision');
+    if (notice && revision && !notices.some(item => item.id === notice && String(item.revision) === revision)) {
+      const query = new URLSearchParams({notice,revision});
+      try {
+        const cited = (await api(undefined,'?'+query)).notices?.[0];
+        if (epoch !== refreshEpoch) return;
+        if (cited) renderList($('notices'),[cited,...notices]);
+        else status('This cited revision is no longer available.',true);
+      } catch (error) {
+        if (epoch === refreshEpoch) status(error.message,true);
+      }
+    }
   }
   function submit(form, handler) {
     form.addEventListener('submit', e => {
@@ -123,6 +155,10 @@
     $('answer').replaceChildren(); status('Signed out.'); await refresh();
   }));
   $('new-draft').addEventListener('click', () => edit());
+  ask.elements.family.addEventListener('change', () => {
+    answerEpoch++;
+    $('answer').replaceChildren();
+  });
   submit(editor, async data => {
     if (!editable()) return;
     if (data.end < data.start) throw new Error('Effective end must be on or after effective start.');

@@ -27,4 +27,4 @@ with sync_playwright() as p:
     expect(page.locator('#answer').get_by_role('link', name='DPS Varanasi school office')).to_be_visible()
     assert not errors, errors
     browser.close()
-    print('PASS: 390px mobile Chromium, live Supabase public response, no staff data, citation, and uncertainty fallback')
+    print('PASS: 390px mobile Chromium, public response, no staff data, citation, and uncertainty fallback')
