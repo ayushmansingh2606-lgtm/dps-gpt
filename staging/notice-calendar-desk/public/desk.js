@@ -4,6 +4,8 @@
   const editor = $('draft'), login = $('login'), ask = $('ask');
   let role = 'public', editId = null, editRevision = null, answerEpoch = 0;
   let refreshEpoch = 0;
+  // One key per logical create: kept across retries of the same form, replaced when a new form opens.
+  let requestKey = crypto.randomUUID();
   function node(tag, text, className) {
     const element = document.createElement(tag);
     if (text) element.textContent = text;
@@ -53,6 +55,7 @@
   function edit(item, correct = false) {
     editId = item?.id ?? null;
     editRevision = item?.revision ?? null;
+    requestKey = crypto.randomUUID();
     editor.reset();
     if (item) for (const key of ['title','body','category','audience','start','end','sourceUrl']) {
       if (typeof item[key] === 'string') editor.elements[key].value = item[key];
@@ -163,7 +166,7 @@
     if (!editable()) return;
     if (data.end < data.start) throw new Error('Effective end must be on or after effective start.');
     const payload = {action:'draft',...data};
-    if (editId) { payload.id = editId; payload.revision = editRevision; }
+    if (editId) { payload.id = editId; payload.revision = editRevision; } else payload.requestKey = requestKey;
     if (!payload.sourceUrl) delete payload.sourceUrl;
     await api(payload); edit(); await refresh(); status('Draft saved for review.');
   });

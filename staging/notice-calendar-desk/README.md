@@ -13,6 +13,14 @@ existing public demo is a separate deployment and is unchanged.
 - Family Q&A reads public published notices only, even when tested by a signed-in staff
   member. Answers use the requested effective date in India time and link to the published
   notice or a verified DPS Varanasi source. An unsigned user cannot see staff-only notices.
+- Creating a notice is retry-safe. Each new draft carries a client-generated `requestKey`
+  (UUID), and the API rejects a new draft without one. Repeating a create with the same key
+  and the same fields returns the original notice (`replayed: true`) without adding a notice,
+  revision or audit event. Reusing a key with different fields returns 409. Two creates with
+  different keys stay two notices, even when their fields match. Keys are scoped to the
+  signed-in account and do not expire: the ledger holds one row per created notice. The
+  caller's current role is checked before any replay, so a revoked editor cannot replay.
+  Edits, publishing and retirement rely on the existing revision check instead.
 - The dashboard is not a student information system. The first scope is holidays, timing
   changes, admissions notices, and general circulars.
 
@@ -27,7 +35,9 @@ grant blanket write access or use a service-role key in the client. Keep Vercel 
 Protection enabled and use only a protected staging URL.
 
 tests/database.sql exercises database permissions and revision flows. tests/lookup.sql checks
-date-scoped results and citations beyond the dashboard limit. Both roll back and simulate
+date-scoped results and citations beyond the dashboard limit. tests/idempotency.sql covers
+create replay, key conflicts, rollback and revoked-member replay. tests/idempotency_concurrency.sh
+races separate sessions and commits rows, so run it only on a disposable database. The SQL files roll back and simulate
 database caller identities, so a successful result is not a real
 school account sign-in test. The browser form should separately be tested with assigned
 staging accounts and on a phone.
