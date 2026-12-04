@@ -9,7 +9,7 @@ do $$
 declare public_notice uuid; staff_notice uuid; r jsonb;
 begin
   perform set_config('request.jwt.claim.sub','01000000-0000-4000-8000-000000000001',true);
-  r:=public.dps_notice_write(jsonb_build_object('action','draft','title','QA timing initial','body','Synthetic first version','category','timing','audience','public','start','2070-01-10','end','2070-01-11'));
+  r:=public.dps_notice_write(jsonb_build_object('action','draft','title','QA timing initial','body','Synthetic first version','category','timing','audience','public','start','2070-01-10','end','2070-01-11','requestKey','01000000-0000-4000-8000-0000000000a1'));
   public_notice:=(r->>'id')::uuid;
   begin
     perform public.dps_notice_write(jsonb_build_object('action','publish','id',public_notice,'revision',1));
@@ -29,7 +29,7 @@ begin
   end;
   perform public.dps_notice_write(jsonb_build_object('action','publish','id',public_notice,'revision',2));
   if public.dps_notice_list('public')::text like '%QA timing initial%' or public.dps_notice_list('public')::text not like '%QA timing corrected%' then raise exception 'Correction did not replace prior version'; end if;
-  r:=public.dps_notice_write(jsonb_build_object('action','draft','title','QA internal test','body','Synthetic staff notice','category','holiday','audience','staff','start','2070-01-10','end','2070-01-11'));
+  r:=public.dps_notice_write(jsonb_build_object('action','draft','title','QA internal test','body','Synthetic staff notice','category','holiday','audience','staff','start','2070-01-10','end','2070-01-11','requestKey','01000000-0000-4000-8000-0000000000a2'));
   staff_notice:=(r->>'id')::uuid;
   perform public.dps_notice_write(jsonb_build_object('action','publish','id',staff_notice,'revision',1));
   if public.dps_notice_list('public')::text like '%QA internal test%' or public.dps_notice_list('desk')::text not like '%QA internal test%' then raise exception 'Staff notice isolation failed'; end if;

@@ -5,7 +5,8 @@ import handler from '../pages/api/desk.js';
 const id = '01000000-0000-4000-8000-000000000001';
 const draft = {
   action:'draft', title:'Synthetic notice', body:'Test fixture', category:'general',
-  audience:'public', start:'2070-01-01', end:'2070-01-02'
+  audience:'public', start:'2070-01-01', end:'2070-01-02',
+  requestKey:'0c000000-0000-4000-8000-000000000001'
 };
 
 async function request(body, options = {}) {
@@ -64,6 +65,38 @@ test('family Q&A requests a specific date and category anonymously', async t => 
     headers:{apikey:'fixture-key','Content-Type':'application/json'},
     data:{p_mode:'public',p_date:'2070-01-01',p_categories:['timing'],p_notice:null,p_revision:null}
   }]);
+});
+
+const {requestKey} = draft;
+
+test('a new draft requires a well-formed request key before contacting the data service', async t => {
+  const calls = service(t, () => Response.json({}));
+  for (const key of [undefined, '', 'not-a-uuid', 42, requestKey + 'x']) {
+    assert.equal((await request({...draft, requestKey:key})).code,400,String(key));
+  }
+  assert.equal(calls.length,0);
+});
+
+test('the request key is forwarded for a new draft and stripped from edits', async t => {
+  const calls = service(t, () => Response.json({id,revision:1,action:'draft'}));
+  assert.equal((await request({...draft,requestKey})).code,200);
+  assert.equal(calls[0].data.p.requestKey,requestKey);
+  assert.equal((await request({...draft,id,revision:1,requestKey})).code,200);
+  assert.equal(Object.hasOwn(calls[1].data.p,'requestKey'),false);
+});
+
+test('a replayed create returns the original notice unchanged', async t => {
+  service(t, () => Response.json({id,revision:1,action:'draft',replayed:true}));
+  const result = await request({...draft,requestKey});
+  assert.equal(result.code,200);
+  assert.deepEqual(result.data,{id,revision:1,action:'draft',replayed:true});
+});
+
+test('a reused key with a different payload is a 409 with its own message', async t => {
+  service(t, () => Response.json({code:'23505',message:'Request key already used for a different notice'},{status:409}));
+  const result = await request({...draft,requestKey});
+  assert.equal(result.code,409);
+  assert.match(result.data.error,/already saved with different details/);
 });
 
 test('a missing session returns 401 and an expired upstream session clears the cookie', async t => {

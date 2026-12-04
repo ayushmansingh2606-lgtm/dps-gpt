@@ -1,6 +1,6 @@
 import { formatAnswer, interpretQuestion, validDate } from '../../lib/answer.mjs';
 const COOKIE = '__Host-dpsdesk';
-const draftFields = ['action','id','revision','title','body','category','audience','start','end','sourceUrl'];
+const draftFields = ['action','id','revision','title','body','category','audience','start','end','sourceUrl','requestKey'];
 const noticeId = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 function validRevision(value) {
   return Number.isInteger(value) && value > 0 && value <= 2147483647;
@@ -10,6 +10,7 @@ export const config = { api: { bodyParser: { sizeLimit: '12kb' } } };
 function cleanError(response, body) {
   if (response.status === 401) return new HttpError(401,'Your session ended. Please sign in again.');
   if (response.status === 403 || body?.code === '42501') return new HttpError(403,'This account cannot make that change.');
+  if (body?.code === '23505') return new HttpError(409,'This draft was already saved with different details. Refresh to see it, then start a new draft.');
   if (response.status === 409 || body?.code === '40001') return new HttpError(409,'The notice changed. Refresh and review the newest revision.');
   if (response.status === 429) return new HttpError(429,'Too many attempts. Please try again later.');
   if (response.status === 400 && /^2[23]/.test(body?.code ?? '')) return new HttpError(400,'Check the notice fields, date range and approved source link.');
@@ -85,6 +86,9 @@ export default async function handler(req,res) {
       const payload=Object.fromEntries(allowed.filter(key=>Object.hasOwn(b,key)).map(key=>[key,b[key]]));
       const isNew = b.action==='draft' && payload.id===undefined && payload.revision===undefined;
       if (!isNew && (typeof payload.id!=='string' || !noticeId.test(payload.id) || !validRevision(payload.revision))) throw new HttpError(400,'Invalid notice revision.');
+      // A new draft needs a client-generated key so a retried create replays instead of duplicating.
+      if (isNew && (typeof payload.requestKey!=='string' || !noticeId.test(payload.requestKey))) throw new HttpError(400,'Missing or invalid request key. Reload the page and try again.');
+      if (!isNew) delete payload.requestKey;
       if (b.action==='draft' && ['title','body','category','audience'].some(key=>typeof payload[key]!=='string')) throw new HttpError(400,'Complete all required notice fields.');
       if (b.action==='draft' && (!validDate(payload.start) || !validDate(payload.end) || payload.start > payload.end)) {
         throw new HttpError(400,'Enter an effective start and end date in YYYY-MM-DD order.');
