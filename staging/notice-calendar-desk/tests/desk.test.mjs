@@ -108,3 +108,14 @@ test('a missing session returns 401 and an expired upstream session clears the c
   assert.match(result.headers.get('Set-Cookie'),/HttpOnly; Secure; SameSite=Strict; Max-Age=0/);
   assert.equal(result.headers.get('Cache-Control'),'private, no-store, max-age=0');
 });
+
+test('Q&A discloses when the database found more than four eligible notices', async t => {
+  const notices = Array.from({length:4},(_,i) => ({
+    ...draft,id,revision:i+1,title:'Sample '+(i+1),category:'timing'
+  }));
+  service(t, () => Response.json({notices,hasMore:true}));
+  const result = await request({action:'ask',question:'School timings on 2070-01-01?',mode:'public'});
+  assert.equal(result.code,200);
+  assert.match(result.data.answer,/Showing 4 notices\. More approved notices match/);
+  assert.equal(result.data.sources.length,4);
+});

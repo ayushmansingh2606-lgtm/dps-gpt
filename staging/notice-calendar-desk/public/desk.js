@@ -4,8 +4,7 @@
   const editor = $('draft'), login = $('login'), ask = $('ask');
   let role = 'public', editId = null, editRevision = null, answerEpoch = 0;
   let refreshEpoch = 0;
-  // One key per logical create: kept across retries of the same form, replaced when a new form opens.
-  let requestKey = crypto.randomUUID();
+  let requestKey = null, draftEpoch = 0;
   function node(tag, text, className) {
     const element = document.createElement(tag);
     if (text) element.textContent = text;
@@ -52,11 +51,17 @@
     finally { control.disabled = false; }
   }
   const editable = () => role === 'editor' || role === 'publisher';
+  function resetDraft() {
+    draftEpoch++;
+    editId = null;
+    editRevision = null;
+    requestKey = null;
+    editor.reset();
+  }
   function edit(item, correct = false) {
+    resetDraft();
     editId = item?.id ?? null;
     editRevision = item?.revision ?? null;
-    requestKey = crypto.randomUUID();
-    editor.reset();
     if (item) for (const key of ['title','body','category','audience','start','end','sourceUrl']) {
       if (typeof item[key] === 'string') editor.elements[key].value = item[key];
     }
@@ -125,7 +130,7 @@
     renderList($('drafts'),editable() ? result.drafts : [],true);
     const notices = result.notices || [];
     renderList($('notices'),notices);
-    if (!editable()) { editor.reset(); editId = null; editRevision = null; ask.elements.family.checked = true; }
+    if (!editable()) { resetDraft(); ask.elements.family.checked = true; }
 
     const params = new URLSearchParams(location.search);
     const notice = params.get('notice'), revision = params.get('revision');
@@ -165,10 +170,20 @@
   submit(editor, async data => {
     if (!editable()) return;
     if (data.end < data.start) throw new Error('Effective end must be on or after effective start.');
+    const epoch = draftEpoch;
     const payload = {action:'draft',...data};
-    if (editId) { payload.id = editId; payload.revision = editRevision; } else payload.requestKey = requestKey;
+    if (editId) {
+      payload.id = editId;
+      payload.revision = editRevision;
+    } else {
+      requestKey ??= crypto.randomUUID();
+      payload.requestKey = requestKey;
+    }
     if (!payload.sourceUrl) delete payload.sourceUrl;
-    await api(payload); edit(); await refresh(); status('Draft saved for review.');
+    await api(payload);
+    if (epoch === draftEpoch) edit();
+    await refresh();
+    status('Draft saved for review.');
   });
   submit(ask, async ({question,family}) => {
     if (!question.trim()) throw new Error('Enter a question before asking.');

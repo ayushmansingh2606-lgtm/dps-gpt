@@ -1,4 +1,4 @@
--- Synthetic fixture. Apply migrations 001 and 002, then run with ON_ERROR_STOP.
+-- Synthetic fixture. Apply migrations in numeric order, then run with ON_ERROR_STOP.
 begin;
 insert into dps_notice.members (uid,role) values ('02000000-0000-4000-8000-000000000001','editor');
 insert into dps_notice.entries (id,head,draft,published)
@@ -57,6 +57,39 @@ do $$
 begin
   if jsonb_array_length(public.dps_notice_find('desk','2070-02-01',array['timing'],null,null)->'notices') <> 1 then
     raise exception 'Revoked member kept staff search results';
+  end if;
+end $$;
+reset role;
+insert into dps_notice.entries (id,head,published)
+select ('02000000-0000-4000-8002-' || lpad(n::text,12,'0'))::uuid,1,1
+from generate_series(1,6) as n;
+insert into dps_notice.versions (id,revision,title,body,category,audience,starts,ends)
+select id,1,'Sample ' || right(id::text,1),'Synthetic','timing',
+  case when right(id::text,1)='6' then 'staff' else 'public' end,
+  date '2070-04-01',date '2070-04-01'
+from dps_notice.entries where id::text like '02000000-0000-4000-8002-%';
+set local role anon;
+do $$
+declare r jsonb;
+begin
+  r := public.dps_notice_find('public','2070-04-01',array['timing'],null,null);
+  if jsonb_array_length(r->'notices') <> 4 or r->'hasMore' is distinct from 'true'::jsonb then
+    raise exception 'Expected four eligible notices and a truncation flag';
+  end if;
+  r := public.dps_notice_find('public','2070-02-01',array['timing'],null,null);
+  if r->'hasMore' is distinct from 'false'::jsonb then
+    raise exception 'A complete result must not flag truncation';
+  end if;
+end $$;
+reset role;
+update dps_notice.versions set audience='staff' where id='02000000-0000-4000-8002-000000000005';
+set local role anon;
+do $$
+declare r jsonb;
+begin
+  r := public.dps_notice_find('public','2070-04-01',array['timing'],null,null);
+  if jsonb_array_length(r->'notices') <> 4 or r->'hasMore' is distinct from 'false'::jsonb then
+    raise exception 'Staff-only results must not influence public truncation';
   end if;
 end $$;
 rollback;

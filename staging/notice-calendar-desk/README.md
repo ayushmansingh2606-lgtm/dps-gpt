@@ -21,6 +21,9 @@ existing public demo is a separate deployment and is unchanged.
   signed-in account and do not expire: the ledger holds one row per created notice. The
   caller's current role is checked before any replay, so a revoked editor cannot replay.
   Edits, publishing and retirement rely on the existing revision check instead.
+  The browser keeps a key while the same form stays open. Before recreating a draft after
+  a reload, reset or sign-out, check the review list for the previous save.
+- Q&A shows up to four eligible notices and tells the reader when additional notices match.
 - The dashboard is not a student information system. The first scope is holidays, timing
   changes, admissions notices, and general circulars.
 
@@ -35,12 +38,14 @@ grant blanket write access or use a service-role key in the client. Keep Vercel 
 Protection enabled and use only a protected staging URL.
 
 tests/database.sql exercises database permissions and revision flows. tests/lookup.sql checks
-date-scoped results and citations beyond the dashboard limit. tests/idempotency.sql covers
-create replay, key conflicts, rollback and revoked-member replay. tests/idempotency_concurrency.sh
-races separate sessions and commits rows, so run it only on a disposable database. The SQL files roll back and simulate
-database caller identities, so a successful result is not a real
-school account sign-in test. The browser form should separately be tested with assigned
-staging accounts and on a phone.
+date-scoped results, citations beyond the dashboard limit and answer truncation.
+tests/idempotency.sql covers create replay, key conflicts, rollback and revoked-member
+replay. tests/idempotency_concurrency.sh commits rows from separate sessions. Run it only
+on a disposable database. The SQL tests roll back and use synthetic database identities.
+Verify browser sign-in separately with assigned staging accounts and on a phone.
+On a disposable synthetic instance, tests/staging_create_retry.py checks browser retries
+and form resets with Playwright. Supply the local URL and synthetic editor credentials
+through DPS_DESK_TEST_URL, DPS_DESK_TEST_EDITOR_EMAIL and DPS_DESK_TEST_EDITOR_PASSWORD.
 
 ## Edunext: keep one source of truth
 
