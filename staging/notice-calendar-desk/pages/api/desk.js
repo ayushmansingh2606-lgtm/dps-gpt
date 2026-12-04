@@ -1,6 +1,10 @@
-import { answerNotice } from '../../lib/answer.mjs';
+import { formatAnswer, interpretQuestion, validDate } from '../../lib/answer.mjs';
 const COOKIE = '__Host-dpsdesk';
 const draftFields = ['action','id','revision','title','body','category','audience','start','end','sourceUrl'];
+const noticeId = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+function validRevision(value) {
+  return Number.isInteger(value) && value > 0 && value <= 2147483647;
+}
 class HttpError extends Error { constructor(status,message) { super(message); this.status=status; } }
 export const config = { api: { bodyParser: { sizeLimit: '12kb' } } };
 function cleanError(response, body) {
@@ -18,7 +22,11 @@ async function service(path, token, data) {
   const headers = {apikey:key,'Content-Type':'application/json'};
   if (token) headers.Authorization='Bearer '+token;
   const response=await fetch(new URL(path,upstream),{method:'POST',cache:'no-store',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(8000)});
-  return [response,await response.json().catch(()=>({}))];
+  const body = await response.json().catch(()=>null);
+  if (response.ok && (!body || typeof body !== 'object' || Array.isArray(body))) {
+    throw new HttpError(502,'The notice desk received an invalid response from its data service.');
+  }
+  return [response,body];
 }
 async function rpc(fn,token,data) {
   const [r,b] = await service('/rest/v1/rpc/'+fn,token,data);
@@ -36,7 +44,15 @@ export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store, max-age=0');
   const token=req.cookies[COOKIE] || undefined;
   try {
-    if (req.method === 'GET') return res.status(200).json(await rpc('dps_notice_list',token,{}));
+    if (req.method === 'GET') {
+      const {notice,revision} = req.query;
+      if (notice === undefined && revision === undefined) return res.status(200).json(await rpc('dps_notice_list',token,{}));
+      if (typeof notice !== 'string' || !noticeId.test(notice) || typeof revision !== 'string' ||
+          !/^\d+$/.test(revision) || !validRevision(Number(revision))) throw new HttpError(400,'Invalid notice revision.');
+      const scope = {p_mode:'desk',p_date:null,p_categories:null,p_notice:notice,p_revision:Number(revision)};
+      const {notices} = await rpc('dps_notice_find',token,scope);
+      return res.status(200).json({notices});
+    }
     if (req.method !== 'POST') {res.setHeader('Allow','GET, POST'); return res.status(405).json({error:'Method not allowed.'});}
     if (!sameOrigin(req) || req.headers['content-type']?.split(';')[0] !== 'application/json') return res.status(403).json({error:'Request origin not allowed.'});
     const b=req.body;
@@ -56,15 +72,23 @@ export default async function handler(req,res) {
       if (typeof b.question!=='string'||!b.question.trim()||b.question.length>500) return res.status(400).json({error:'Enter a question of up to 500 characters.'});
       // The family preview uses an anonymous DB request, even for a signed-in staff member.
       const mode=b.mode==='staff'?'desk':'public';
-      const {notices}=await rpc('dps_notice_list',mode==='public'?undefined:token,{p_mode:mode});
-      return res.status(200).json(answerNotice(b.question,notices));
+      const query = interpretQuestion(b.question);
+      if (query.fallback) return res.status(200).json(query.fallback);
+      const {notices}=await rpc('dps_notice_find',mode==='public'?undefined:token,{
+        p_mode:mode,p_date:query.requested,p_categories:query.categories,p_notice:null,p_revision:null
+      });
+      return res.status(200).json(formatAnswer(query,notices));
     }
     if (['draft','publish','retire'].includes(b.action)) {
       if (!token) throw new HttpError(401,'Sign in to manage notices.');
       const allowed = b.action==='draft' ? draftFields : ['action','id','revision'];
       const payload=Object.fromEntries(allowed.filter(key=>Object.hasOwn(b,key)).map(key=>[key,b[key]]));
-      if (payload.id && (typeof payload.id!=='string'||!/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(payload.id)||!Number.isSafeInteger(payload.revision))) throw new HttpError(400,'Invalid notice revision.');
-      if (b.action==='draft' && ['title','body','category','audience','start','end'].some(key=>typeof payload[key]!=='string')) throw new HttpError(400,'Complete all required notice fields.');
+      const isNew = b.action==='draft' && payload.id===undefined && payload.revision===undefined;
+      if (!isNew && (typeof payload.id!=='string' || !noticeId.test(payload.id) || !validRevision(payload.revision))) throw new HttpError(400,'Invalid notice revision.');
+      if (b.action==='draft' && ['title','body','category','audience'].some(key=>typeof payload[key]!=='string')) throw new HttpError(400,'Complete all required notice fields.');
+      if (b.action==='draft' && (!validDate(payload.start) || !validDate(payload.end) || payload.start > payload.end)) {
+        throw new HttpError(400,'Enter an effective start and end date in YYYY-MM-DD order.');
+      }
       return res.status(200).json(await rpc('dps_notice_write',token,{p:payload}));
     }
     return res.status(400).json({error:'Unknown action.'});

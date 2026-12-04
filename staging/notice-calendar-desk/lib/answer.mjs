@@ -11,7 +11,10 @@ function addDays(date, days) {
   stamp.setUTCDate(stamp.getUTCDate()+days);
   return stamp.toISOString().slice(0,10);
 }
-function validDate(date) { try { return addDays(date,0)===date; } catch { return false; } }
+export function validDate(date) {
+  if (typeof date !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  try { return addDays(date,0)===date; } catch { return false; }
+}
 const unknown = (answer) => ({answer, sources:[office]});
 const checks = {
   holiday: /\b(holidays?|closed|open|chhutti|chutti|band)\b|छुट्टी|अवकाश|बंद|खुल/u,
@@ -19,26 +22,38 @@ const checks = {
   admissions: /\b(admissions?|enrol\w*|registrations?|apply|dakhila)\b|प्रवेश|दाखिला|एडमिशन/u,
   general: /\b(notices?|circulars?|updates?|announcements?|calendar)\b|सूचना|कैलेंडर/u
 };
-export function answerNotice(question, notices, now=new Date()) {
-  const q = question.normalize('NFKC').toLowerCase().trim();
+const month = /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/;
+const otherDate = /\b(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|yesterday|upcoming|(?:this|next|last) (?:week|month|year)|day after tomorrow|day before yesterday|\d+\s+(?:days?|weeks?|months?|years?)\b|\d{1,4}[/.\-]\d{1,2}|\d{1,2}(?:st|nd|rd|th))\b|परसों|आगामी|अगले सप्ताह/u;
+export function interpretQuestion(question, now=new Date()) {
+  const q = question.normalize('NFKC').toLowerCase().trim().replace(/[०-९]/gu, digit => String(digit.charCodeAt(0)-0x0966));
   const date = todayInIndia(now);
-  const dates = [...q.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(m=>m[0]);
+  const iso = /\b\d{4}-\d{2}-\d{2}\b/g;
+  const dates = q.match(iso) ?? [];
   const tomorrow = /\b(tomorrow|kal)\b|कल/u.test(q);
   const sameDay = /\btoday\b|आज/u.test(q);
   if (dates.length > 1 || (tomorrow && sameDay) || (dates.length && (tomorrow || sameDay)) || (dates.length && !validDate(dates[0]))) {
-    return unknown('Which date should I check? Please give one date in YYYY-MM-DD format.');
+    return { fallback:unknown('Which date should I check? Please give one date in YYYY-MM-DD format.') };
   }
-  if (!dates.length && /\b(mon(day)?|tue(sday)?|wed(nesday)?|thu(rsday)?|fri(day)?|sat(urday)?|sun(day)?|next week|next month|yesterday|\d{1,2}[\/-]\d{1,2}|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|march|april|may|june|july|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?))\b/i.test(q)) {
-    return unknown('Please give the exact date as YYYY-MM-DD, so I check the right school day.');
+  const remainder = q.replace(iso,'');
+  if (otherDate.test(remainder) || (month.test(remainder) && /\b\d+\b/.test(remainder))) {
+    return { fallback:unknown('Please give the exact date as YYYY-MM-DD, so I check the right school day.') };
   }
   const requested = dates[0] ?? (tomorrow ? addDays(date,1) : date);
   const topics = Object.entries(checks).filter(([,re])=>re.test(q)).map(([name])=>name);
-  if (!topics.length) return unknown('I can check approved school notices about holidays, timings and admissions. Try “Is school open tomorrow?” or “What are today’s school timings?”');
+  if (!topics.length) return { fallback:unknown('I can check approved school notices about holidays, timings and admissions. Try “Is school open tomorrow?” or “What are today’s school timings?”') };
   const broad = topics.length === 1 && topics[0] === 'general';
-  const matching = notices.filter(n=>(broad || topics.includes(n.category)) && n.start<=requested && n.end>=requested).slice(0,4);
+  return { requested, categories:broad ? null : topics };
+}
+export function answerNotice(question, notices, now=new Date()) {
+  return formatAnswer(interpretQuestion(question,now),notices);
+}
+export function formatAnswer(query, notices) {
+  if (query.fallback) return query.fallback;
+  const { requested, categories } = query;
+  const matching = notices.filter(n=>(!categories || categories.includes(n.category)) && n.start<=requested && n.end>=requested).slice(0,4);
   if (!matching.length) return unknown('I don’t have a confirmed notice for ' + requested + ' (India time). That doesn’t mean school is open or closed. Please check with the school office.');
   return {
     answer:(matching.length>1?'I found multiple approved notices for ':'Approved notice for ')+requested+' (India time):\n\n'+matching.map(n=>n.title+'\n'+n.body).join('\n\n')+(matching.length>1?'\n\nIf the notices differ or don’t cover your class, check with the school office.':''),
-    sources:matching.map(n=>({title:n.title,url:n.sourceUrl || '/?notice='+encodeURIComponent(n.id)}))
+    sources:matching.map(n=>({title:n.title,url:n.sourceUrl || '/?'+new URLSearchParams({notice:n.id,revision:n.revision})+'#notice-'+encodeURIComponent(n.id)}))
   };
 }

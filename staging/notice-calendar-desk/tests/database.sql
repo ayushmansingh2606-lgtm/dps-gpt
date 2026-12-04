@@ -6,7 +6,7 @@ insert into dps_notice.members (uid,role) values
 ('01000000-0000-4000-8000-000000000003','viewer');
 set local role authenticated;
 do $$
-declare public_notice uuid; staff_notice uuid; r jsonb; before_events int;
+declare public_notice uuid; staff_notice uuid; r jsonb;
 begin
   perform set_config('request.jwt.claim.sub','01000000-0000-4000-8000-000000000001',true);
   r:=public.dps_notice_write(jsonb_build_object('action','draft','title','QA timing initial','body','Synthetic first version','category','timing','audience','public','start','2070-01-10','end','2070-01-11'));
@@ -35,6 +35,11 @@ begin
   if public.dps_notice_list('public')::text like '%QA internal test%' or public.dps_notice_list('desk')::text not like '%QA internal test%' then raise exception 'Staff notice isolation failed'; end if;
   perform set_config('request.jwt.claim.sub','01000000-0000-4000-8000-000000000003',true);
   if public.dps_notice_list()::text not like '%QA internal test%' or jsonb_array_length(public.dps_notice_list()->'history')<>0 then raise exception 'Read-only staff scope failed'; end if;
+  begin
+    perform public.dps_notice_write(jsonb_build_object('action','draft','id',public_notice,'revision',2));
+    raise exception 'Viewer unexpectedly edited a notice';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform public.dps_notice_write(jsonb_build_object('action','retire','id',public_notice,'revision',2));
     raise exception 'Viewer unexpectedly retired a notice';

@@ -19,15 +19,16 @@ existing public demo is a separate deployment and is unchanged.
 ## Running staging
 
 Use npm ci under Node 24, then npm test and npm run build. A designated staging administrator
-applies the migration through the Supabase migration mechanism (existing projects should not
-reapply it), configures the two values in .env.example on the server only, and provisions
+applies pending migrations in numeric order through the Supabase migration mechanism,
+configures the two values in .env.example on the server only, and provisions
 separate test users via Supabase Auth. Map test-user UUIDs to viewer, editor, and publisher
 in the private membership table. No school account is automatically made an admin. Never
 grant blanket write access or use a service-role key in the client. Keep Vercel Deployment
 Protection enabled and use only a protected staging URL.
 
-tests/database.sql exercises database permissions and revision flows in one transaction and
-rolls back. It simulates database caller identities, so a successful result is not a real
+tests/database.sql exercises database permissions and revision flows. tests/lookup.sql checks
+date-scoped results and citations beyond the dashboard limit. Both roll back and simulate
+database caller identities, so a successful result is not a real
 school account sign-in test. The browser form should separately be tested with assigned
 staging accounts and on a phone.
 
