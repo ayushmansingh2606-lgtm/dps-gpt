@@ -47,13 +47,17 @@ export function interpretQuestion(question, now=new Date()) {
 export function answerNotice(question, notices, now=new Date()) {
   return formatAnswer(interpretQuestion(question,now),notices);
 }
-export function formatAnswer(query, notices) {
+export function formatAnswer(query, notices, hasMore = false) {
   if (query.fallback) return query.fallback;
   const { requested, categories } = query;
   const matching = notices.filter(n=>(!categories || categories.includes(n.category)) && n.start<=requested && n.end>=requested).slice(0,4);
   if (!matching.length) return unknown('I don’t have a confirmed notice for ' + requested + ' (India time). That doesn’t mean school is open or closed. Please check with the school office.');
+  const introduction = matching.length > 1 ? 'I found multiple approved notices for ' : 'Approved notice for ';
+  const paragraphs = [introduction + requested + ' (India time):', ...matching.map(n => n.title + '\n' + n.body)];
+  if (hasMore) paragraphs.push('Showing ' + matching.length + ' notices. More approved notices match.');
+  if (matching.length > 1) paragraphs.push('If the notices differ or don’t cover your class, check with the school office.');
   return {
-    answer:(matching.length>1?'I found multiple approved notices for ':'Approved notice for ')+requested+' (India time):\n\n'+matching.map(n=>n.title+'\n'+n.body).join('\n\n')+(matching.length>1?'\n\nIf the notices differ or don’t cover your class, check with the school office.':''),
+    answer:paragraphs.join('\n\n'),
     sources:matching.map(n=>({title:n.title,url:n.sourceUrl || '/?'+new URLSearchParams({notice:n.id,revision:n.revision})+'#notice-'+encodeURIComponent(n.id)}))
   };
 }

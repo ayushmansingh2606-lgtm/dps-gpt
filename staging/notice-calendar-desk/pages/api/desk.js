@@ -75,10 +75,10 @@ export default async function handler(req,res) {
       const mode=b.mode==='staff'?'desk':'public';
       const query = interpretQuestion(b.question);
       if (query.fallback) return res.status(200).json(query.fallback);
-      const {notices}=await rpc('dps_notice_find',mode==='public'?undefined:token,{
+      const {notices,hasMore}=await rpc('dps_notice_find',mode==='public'?undefined:token,{
         p_mode:mode,p_date:query.requested,p_categories:query.categories,p_notice:null,p_revision:null
       });
-      return res.status(200).json(formatAnswer(query,notices));
+      return res.status(200).json(formatAnswer(query,notices,hasMore === true));
     }
     if (['draft','publish','retire'].includes(b.action)) {
       if (!token) throw new HttpError(401,'Sign in to manage notices.');
